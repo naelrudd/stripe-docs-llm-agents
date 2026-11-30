@@ -592,7 +592,7 @@ Automate your accrual accounting process with Stripe Revenue Recognition. Revenu
 - [Revenue Recognition for separate charges and transfers](https://docs.stripe.com/revenue-recognition/connect/charges-transfers.md): Learn how revenue recognition works with separate charges and transfers.
 - [Revenue Recognition transaction overrides](https://docs.stripe.com/revenue-recognition/overrides.md): Learn how to make manual corrections to your revenue recognition reports.
 - [Error handling for data import](https://docs.stripe.com/revenue-recognition/data-import/error-handling.md): Learn how to handle and recover from errors received when importing revenue recognition data.
-- [Revenue Recognition reports in Sigma and SDP](https://docs.stripe.com/revenue-recognition/reports/sigma-and-sdp.md): Run prebuilt Revenue Recognition reports or build custom queries in Sigma.
+- [Revenue Recognition reports in Stripe Sigma and SDP](https://docs.stripe.com/revenue-recognition/reports/sigma-and-sdp.md): Run prebuilt Revenue Recognition reports or build custom queries in Stripe Sigma.
 
 ## Treasury for Platforms
 
@@ -636,15 +636,15 @@ Treasury for Platforms is Stripe’s embedded finance API (v2) for Connect platf
 
 - [Administrative facilitation fee](https://docs.stripe.com/treasury/connect/prebuilt-embedded-finance/aff.md): Understand how Stripe calculates and pays out the administrative facilitation fee for your platform.
 
-## Sigma
+## Stripe Sigma 
 
-Use Sigma to generate custom reports for charges, refunds, disputes, and more.
+Use Stripe Sigma to generate custom reports for charges, refunds, disputes, and more.
 
-The available data within Sigma is read-only. Queries can’t modify existing data or create new transactions.
+The available data within Stripe Sigma is read-only. Queries can’t modify existing data or create new transactions.
 
-[Sigma](https://dashboard.stripe.com/sigma/queries) makes all your transactional data available within an interactive SQL environment in the Stripe Dashboard. It lets you create fully customized [reports](https://docs.stripe.com/stripe-reports.md) using information about your payments, subscriptions, customers, payouts, and so on.
+[Stripe Sigma](https://dashboard.stripe.com/sigma/queries) makes all your transactional data available within an interactive SQL environment in the Stripe Dashboard. It lets you create fully customized [reports](https://docs.stripe.com/stripe-reports.md) using information about your payments, subscriptions, customers, payouts, and so on.
 
-With Sigma, you can:
+With Stripe Sigma, you can:
 
 - Get information that best reflects your business and Stripe integration.
 
@@ -658,7 +658,7 @@ With Sigma, you can:
 
 - [View events and event object payloads](https://docs.stripe.com/development/dashboard/events.md): View events triggered by your account and their event object payload in the Developers Dashboard.
 
-- [Migrate queries](https://docs.stripe.com/data/migrate-queries.md): Migrate your Sigma queries from Presto to Trino.
+- [Migrate queries](https://docs.stripe.com/data/migrate-queries.md): Migrate your Stripe Sigma queries from Presto to Trino.
 
 ## Payment Links
 
