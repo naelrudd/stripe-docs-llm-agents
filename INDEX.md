@@ -1,6 +1,6 @@
 # Index — Docs
 Source: https://docs.stripe.com/llms.txt
-Pages: 555
+Pages: 556
 
 | Path | First heading |
 |---|---|
@@ -457,6 +457,7 @@ Pages: 555
 | [terminal/mobile-readers.md](https://docs.stripe.com/terminal/mobile-readers.md) | Stripe Terminal mobile readers |
 | [terminal/network-requirements.md](https://docs.stripe.com/terminal/network-requirements.md) | Terminal network requirements |
 | [terminal/overview.md](https://docs.stripe.com/terminal/overview.md) | How Terminal works |
+| [terminal/payments/collect-card-payment/supported-card-brands.md](https://docs.stripe.com/terminal/payments/collect-card-payment/supported-card-brands.md) | Stripe Terminal global availability |
 | [terminal/payments/collect-card-payment.md](https://docs.stripe.com/terminal/payments/collect-card-payment.md) | Collect card payments |
 | [terminal/payments/connect-reader.md](https://docs.stripe.com/terminal/payments/connect-reader.md) | Connect to a reader |
 | [terminal/payments/ready-made-apps.md](https://docs.stripe.com/terminal/payments/ready-made-apps.md) | Use Terminal ready-made apps to accept in-person payments |
