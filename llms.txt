@@ -681,25 +681,25 @@ Use Stripe Radar to protect your business against fraud.
 
 Radar evaluates transactions in real-time, using machine learning algorithms to assess the risk of fraud. Both pricing tiers of Radar [charge a fee](https://stripe.com/radar/pricing) for each transaction it evaluates. Radar screens all types of payment attempts such as successful, declined, blocked, and flagged for review.
 
-- [Understand fraud](https://docs.stripe.com/disputes/prevention.md): Learn how to identify fraud, and design a strategy to prevent it.
+- [Understand fraud](https://docs.stripe.com/risk/fraud.md): Learn how to identify fraud, and design a strategy to prevent it.
 - [Fraud prevention rules](https://docs.stripe.com/radar/rules.md): Use fraud prevention rules to help protect your business.
 - [Risk factors recommendations](https://docs.stripe.com/radar/optimize-risk-factors.md): Follow our recommendations to maximize the effectiveness of Stripe Radar.
 - [Supported attributes](https://docs.stripe.com/radar/rules/supported-attributes.md): Review a complete list of attributes supported in Radar rules.
 - [Dispute and fraud card monitoring programs](https://docs.stripe.com/disputes/monitoring-programs.md): Learn about the monitoring programs operated by the card networks, and what to do if you’re placed into one.
-- [Protect yourself from card testing](https://docs.stripe.com/disputes/prevention/card-testing.md): Learn about this fraudulent activity and how to protect yourself against it.
+- [Protect yourself from card testing](https://docs.stripe.com/risk/fraud/card-testing.md): Learn about this fraudulent activity and how to protect yourself against it.
 - [Rules reference](https://docs.stripe.com/radar/rules/reference.md): Learn about the structure of rules and the order in which Radar processes them.
-- [Best practices for preventing fraud](https://docs.stripe.com/disputes/prevention/best-practices.md): Learn how to use best practices to protect against disputes and fraudulent payments.
-- [Card verification checks](https://docs.stripe.com/disputes/prevention/verification.md): Learn how to make use of card verification checks to protect against disputes and fraud.
+- [Best practices for preventing fraud](https://docs.stripe.com/risk/fraud/best-practices.md): Learn how to use best practices to protect against disputes and fraudulent payments.
+- [Card verification checks](https://docs.stripe.com/risk/fraud/verification.md): Learn how to make use of card verification checks to protect against disputes and fraud.
 - [Measuring disputes](https://docs.stripe.com/disputes/measuring.md): Learn about the potential issues that occur from excessive disputes, and how to avoid them.
 - [Risk setting and risk controls](https://docs.stripe.com/radar/risk-settings.md): Automatically adjust which payments you block based on dynamic detection.
-- [Advanced fraud detection](https://docs.stripe.com/disputes/prevention/advanced-fraud-detection.md): Learn about tools developers can use to maximize Stripe’s ability to prevent fraudulent payments.
-- [Common types of online fraud](https://docs.stripe.com/disputes/prevention/fraud-types.md): Learn about the different kinds of fraud and what your liability is.
-- [Identifying potential fraud](https://docs.stripe.com/disputes/prevention/identifying-fraud.md): Learn about the most common fraud indicators.
+- [Advanced fraud detection](https://docs.stripe.com/risk/fraud/advanced-fraud-detection.md): Learn about tools developers can use to maximize Stripe’s ability to prevent fraudulent payments.
+- [Common types of online fraud](https://docs.stripe.com/risk/fraud/fraud-types.md): Learn about the different kinds of fraud and what your liability is.
+- [Identifying potential fraud](https://docs.stripe.com/risk/fraud/identifying-fraud.md): Learn about the most common fraud indicators.
 - [Lists](https://docs.stripe.com/radar/lists.md): Create your own lists of information to block, allow, or review matching payments.
 - [High risk merchant lists](https://docs.stripe.com/disputes/match.md): Learn the criteria for inclusion in MATCH and VMSS lists.
 - [Risk insights](https://docs.stripe.com/radar/reviews/risk-insights.md): Understand risk factors and details about a particular payment.
 - [Review uncaptured payments](https://docs.stripe.com/radar/reviews/auth-and-capture.md): Learn how to use reviews if your Stripe integration uses auth and capture.
-- [Provide Radar additional fraud data](https://docs.stripe.com/radar/radar-session.md): Learn how to provide critical data for improved fraud protection.
+- [Create Radar Sessions with Radar.js](https://docs.stripe.com/radar/radar-session.md): Use Radar.js to collect browser fraud signals without loading Stripe.js. If your page already loads Stripe.js, use it to create Radar Sessions instead.
 - [Testing Stripe Radar](https://docs.stripe.com/radar/testing.md): Use the following information to test your fraud prevention strategy.
 - [Disputes on Connect platforms](https://docs.stripe.com/connect/disputes.md): Learn about the dispute responsibilities on Connect platforms.
 - [Use the API to respond to disputes](https://docs.stripe.com/disputes/api.md): Learn how to manage disputes programmatically.
@@ -707,6 +707,16 @@ Radar evaluates transactions in real-time, using machine learning algorithms to 
 - [Visa Compelling Evidence 3.0 disputes](https://docs.stripe.com/disputes/api/visa-ce3.md): Use the API and Visa’s Compelling Evidence 3.0 to respond to qualifying disputes.
 - [Fraud insights](https://docs.stripe.com/radar/analytics/fraud-insights.md): Review fraud trends specific to your business so you can tailor your strategy.
 - [Visa compliance disputes](https://docs.stripe.com/disputes/api/visa-compliance.md): Use the API to respond to Visa compliance disputes.
+- [Customer abuse prevention](https://docs.stripe.com/radar/customer-abuse-prevention.md): Choose checks for signup and login, controls for trial signup and payment, and evaluations for ongoing customer risk.
+- [Customer account evaluations](https://docs.stripe.com/radar/customer-account-evaluations.md): Assess risk at signup or login without collecting payment method details.
+- [Customer account activity](https://docs.stripe.com/radar/customer-account-activity.md): Send registration and login events without requesting a risk assessment to build a customer activity history.
+- [Free trial abuse prevention](https://docs.stripe.com/radar/free-trial-abuse.md): Assess trial starts when customers save a payment method, and block high-risk trials with risk controls or custom rules.
+- [Account farming prevention](https://docs.stripe.com/radar/account-farming.md): Detect coordinated accounts and block associated card payments.
+- [Bot abuse prevention](https://docs.stripe.com/radar/bot-abuse.md): Detect payments initiated by automated scripts or agents.
+- [Refund abuse prevention](https://docs.stripe.com/radar/refund-abuse.md): Screen payments for patterns of serial refund abuse.
+- [Customer risk](https://docs.stripe.com/radar/customer-risk.md): Use customer risk assessments that update as Stripe receives new information to review or block payments with Radar rules.
+- [Pay-as-you-go abuse evaluation](https://docs.stripe.com/radar/pay-as-you-go-abuse.md): Assess the risk that customers won’t pay their next invoice as usage grows. Use the result to limit usage, request prepayment, or issue an early invoice.
+- [Customer labeling](https://docs.stripe.com/radar/customer-labeling.md): Report when you review, restrict, or suspend a customer account.
 
 ## Terminal
 

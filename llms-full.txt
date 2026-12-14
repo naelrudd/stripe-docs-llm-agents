@@ -1,6 +1,6 @@
 # Docs — Full corpus (single-file)
 Source: https://docs.stripe.com/llms.txt
-Pages: 556
+Pages: 573
 
 ========================================================================
 
@@ -116950,6 +116950,54 @@ Step 4 — Hand off to the locally-installed stripe-projects-cli skill at .skill
 
 ========================================================================
 
+# radar/account-farming.md
+
+========================================================================
+
+# Account farming prevention
+
+Detect coordinated account farming and block associated card payments.
+
+Account farming occurs when someone creates or operates multiple accounts in a coordinated way to violate your policies, such as repeatedly claiming benefits intended for new customers. Radar evaluates account farming risk when a card payment is made, using signals that connect activity across accounts.
+
+To use account farming prevention, you must have the Radar Pro plan and [access to the preview](https://docs.stripe.com/radar/account-farming.md#request-access).
+
+## Join the preview 
+
+To join the preview, you need an eligible Radar Pro account and permission to manage Radar rules. If your account isn’t on Radar Pro, upgrade first.
+
+1. In the Stripe Dashboard, go to [Radar Overview](https://dashboard.stripe.com/radar).
+2. Under **Customer risk**, select **Join preview**. In the confirmation dialog, select **Join preview** again.
+
+Joining the preview gives you access to account farming prevention but doesn’t turn on any risk controls.
+
+## How the account farming risk level works 
+
+Radar assigns an account farming risk level (`account_farming_risk_level`) based on signals such as reuse of payment methods, browser fingerprints, and device fingerprints across customers. Possible values are `normal`, `elevated`, and `highest`.
+
+An elevated or highest risk level indicates patterns associated with coordinated abusive account activity. Use the risk level with your policies on account creation and reuse, and consider legitimate reasons for customers to share a payment method or device.
+
+The account farming risk factor (`account_farming_risk_factor`) indicates the type of primary signal associated with the payment. Possible values are `payment_method`, `browser_fingerprint`, and `device_fingerprint`. When several factors apply, Radar returns one primary factor.
+
+The risk factor reflects the information available when Radar evaluates the payment. A shared signal can appear on payments with a `normal` risk level, and related payments might have different risk levels.
+
+## Block payments using the account farming risk level 
+
+Use account farming attributes in [custom Radar rules](https://docs.stripe.com/radar/rules.md) to apply your policies. For example, you can write a block rule for payments with the highest account farming risk level:
+
+```text
+:account_farming_risk_level: = 'highest'
+```
+
+[Test your rule](https://docs.stripe.com/radar/testing.md) against past payments before enabling it to understand which payments it would affect.
+
+## See also 
+
+- [Custom Radar rules](https://docs.stripe.com/radar/rules.md)
+- [Test rules](https://docs.stripe.com/radar/testing.md)
+
+========================================================================
+
 # radar/analytics/fraud-insights.md
 
 ========================================================================
@@ -117075,6 +117123,992 @@ This article has multiple variants. Fetch one of the following URLs to view spec
 
 - [Radar Analytics center](https://docs.stripe.com/radar/analytics.md?radar-dash=rac)
 - [Legacy Radar overview](https://docs.stripe.com/radar/analytics.md?radar-dash=legacy)
+
+========================================================================
+
+# radar/bot-abuse.md
+
+========================================================================
+
+# Bot abuse prevention
+
+Use bot score to detect and prevent bot-driven payments.
+
+Bot abuse occurs when bots attempt payments on your platform, violating your terms of service or bypassing your anti-bot policies. Radar evaluates whether a payment was likely made by a bot.
+
+> Radar Pro includes the bot risk control and the bot score. Use the bot risk control to automatically block bot-driven payments. For more flexibility, use the bot score to write your own rules.
+
+## How bot score works
+
+Stripe Radar assigns a numerical bot score to payments made through [Checkout integrations](https://docs.stripe.com/payments/checkout.md), [advanced integrations](https://docs.stripe.com/payments/advanced.md), or [Radar Sessions](https://docs.stripe.com/radar/radar-session.md). The score ranges between 0 and 99, where 0 is the lowest likelihood and 99 is the highest likelihood that a bot made the payment.
+
+A high score indicates that a bot likely made the payment, not that the payment is fraudulent or the bot is malicious. Use the bot score to enforce your anti-scripting or anti-bot policies, instead of as a standalone fraud signal.
+
+## Block payments using bot score
+
+Use the bot score with your policies against scripted or automated payments, such as preventing bots from buying limited-availability inventory.
+
+You can:
+
+- View the bot score in the **Risk scores** section on each payment details page
+- Write custom rules on `:bot_score:` to block payments that exceed a threshold you define
+
+## Block payments using bot risk control
+
+Use the bot risk control to automatically block payments made through Checkout integrations, advanced integrations, or Radar Sessions that exceed a bot score threshold, without requiring custom rules.
+
+### How bot risk control works
+
+1. Stripe Radar assigns a bot score to payments made through Checkout integrations, advanced integrations, or Radar Sessions.
+2. Radar blocks payments with a bot score that exceeds the configured threshold.
+
+You can also write your own threshold logic to [block payments using the bot score](https://docs.stripe.com/radar/bot-abuse.md#block-payments-using-bot-score).
+
+========================================================================
+
+# radar/customer-abuse-prevention.md
+
+========================================================================
+
+# Customer abuse prevention
+
+Use Stripe Radar to detect and prevent abuse throughout the customer lifecycle.
+
+Stripe Radar helps you detect customer abuse at signup, login, payment, and throughout a billing cycle. Add checks where you grant access, issue credits, or let customers accumulate usage.
+
+## Assess signups and logins
+
+Before granting access, check for customers creating multiple accounts at signup or sharing accounts at login. Send customer information and a Radar Session to Stripe for a risk assessment. You don’t need to collect a payment method. Use the assessment to decide whether to allow access, require verification, or block the attempt.
+
+[Customer account evaluations](https://docs.stripe.com/radar/customer-account-evaluations.md): Request a risk assessment when a customer signs up or logs in.
+
+[Customer account activity](https://docs.stripe.com/radar/customer-account-activity.md): Send registration and login events without requesting an assessment to build a customer activity history.
+
+## Prevent abuse at trial start and payment 
+
+Use Radar to detect abuse when you collect a payment method or accept a payment. To block high-risk trials or payments, turn on one-click risk controls in the Stripe Dashboard or write custom rules using abuse risk attributes.
+
+[Free trial abuse prevention](https://docs.stripe.com/radar/free-trial-abuse.md): Assess trial starts when customers save a payment method.
+
+[Account farming prevention](https://docs.stripe.com/radar/account-farming.md): Detect coordinated accounts and block associated card payments.
+
+[Bot abuse prevention](https://docs.stripe.com/radar/bot-abuse.md): Detect payments initiated by automated scripts or agents.
+
+[Refund abuse prevention](https://docs.stripe.com/radar/refund-abuse.md): Screen payments for patterns of serial refund abuse.
+
+## Evaluate ongoing customer risk
+
+Reassess risk as customer activity changes and usage grows.
+
+[Customer risk](https://docs.stripe.com/radar/customer-risk.md): Radar updates customer risk assessments as it receives new information. Use the customer risk level in Radar rules to review or block payments. Requires Radar Pro and preview access.
+
+[Pay-as-you-go abuse evaluation](https://docs.stripe.com/radar/pay-as-you-go-abuse.md): Assess non-payment risk as usage grows. Use the result to limit usage, request prepayment, or issue an early invoice.
+
+[Customer labeling](https://docs.stripe.com/radar/customer-labeling.md): Report when you review, restrict, or suspend a customer account. Available in private preview.
+
+========================================================================
+
+# radar/customer-account-activity.md
+
+========================================================================
+
+# Customer account activity
+
+Send customer registration and login events to Stripe.
+
+Use the [Account Activities API](https://docs.stripe.com/api/v2/signals/account-activities/create.md?api-version=preview) to send registration and login events to Stripe without requesting a risk evaluation. These events build an activity history for your customers, allowing you to integrate activity reporting before adding risk-based decisions to your registration or login flow.
+
+Creating an `AccountActivity` records the event but doesn’t return a risk score. To receive multi-accounting or account-sharing scores, use [Customer account evaluations](https://docs.stripe.com/radar/customer-account-evaluations.md). An evaluation request can also record the activity in the same call.
+
+## Before you begin
+
+- [Create a customer](https://docs.stripe.com/api/customers/create.md) or use an existing `Customer`. Use the same customer ID for the customer’s registration, login, and payment activity. Make sure all objects belong to the same sandbox or live environment as the API request.
+- Send Account Activities API requests from your back-end server. Store your API key in an environment variable or secrets manager, and use a restricted key with the required permissions when possible. See [best practices for managing secret keys](https://docs.stripe.com/keys-best-practices.md).
+
+## Capture device data
+
+When a customer attempts to register or log in, use [Radar.js](https://docs.stripe.com/radar/radar-session.md#radar-js) to create a Radar Session on your web page. For native apps, use the [Stripe iOS or Android SDK](https://docs.stripe.com/radar/radar-session.md#set-up-a-mobile-sdk). Send the session ID to your server with the event. Create a Radar Session shortly before reporting each attempt because sessions expire soon after creation.
+
+If you can’t create a Radar Session, provide the customer’s IP address in `client_details.data.ip` instead of `client_details.radar_session`. You can also provide `client_details.data.user_agent` and `client_details.data.referrer`. Radar Sessions provide more device information than IP addresses alone.
+
+## Report a registration attempt
+
+Send a `registration_attempt` activity when a customer attempts to create an account with your business. Include the customer ID and Radar Session for the attempt:
+
+```curl
+curl -X POST https://api.stripe.com/v2/signals/account_activities \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-11-18.preview" \
+  --json '{
+    "account_details": {
+        "customer": "{{CUSTOMER_ID}}"
+    },
+    "type": "registration_attempt",
+    "registration_attempt": {
+        "client_details": {
+            "radar_session": "{{RADAR_SESSION_ID}}"
+        }
+    }
+  }'
+```
+
+Stripe returns an `AccountActivity` with `type` set to `registration_attempt`. You don’t need to create an `AccountEvaluation` to send this event.
+
+## Report a login attempt
+
+Send a `login_attempt` activity when an existing customer attempts to log in. Include the same customer ID and a Radar Session created for the login attempt:
+
+```curl
+curl -X POST https://api.stripe.com/v2/signals/account_activities \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-11-18.preview" \
+  --json '{
+    "account_details": {
+        "customer": "{{CUSTOMER_ID}}"
+    },
+    "type": "login_attempt",
+    "login_attempt": {
+        "client_details": {
+            "radar_session": "{{RADAR_SESSION_ID}}"
+        }
+    }
+  }'
+```
+
+Stripe returns an `AccountActivity` with `type` set to `login_attempt`. Send every login attempt, including attempts for which you don’t request a risk evaluation.
+
+## Record when an activity occurred
+
+By default, `occurred_at` is the activity’s creation time. To report an earlier event, set `occurred_at` to when the event occurred using an ISO 8601 timestamp, such as `2026-09-10T12:00:00Z`.
+
+## Test your integration
+
+Use a sandbox customer and a Radar Session created in the same environment to send each attempt type. Confirm that the returned `AccountActivity` contains:
+
+- The expected `type`: `registration_attempt` or `login_attempt`.
+- Your customer ID in `account_details.customer`.
+- The Radar Session ID in the attempt’s `client_details.radar_session`.
+
+A successful response confirms that Stripe recorded the activity, but doesn’t indicate whether the attempt is abusive. To test risk scores and report the decisions based on them, follow the [customer account evaluation integration guide](https://docs.stripe.com/radar/customer-account-evaluations.md#test-integration).
+
+========================================================================
+
+# radar/customer-account-evaluations.md
+
+========================================================================
+
+# Customer account evaluations
+
+Get risk evaluations for account registration and login events using the Customer Account Evaluations API.
+
+> #### Availability
+> 
+> You can use the Account Evaluations API in a sandbox with any Radar plan. To use the API in live mode, you must have Radar Pro or a Radar Pro trial.
+
+The [Account Evaluations API](https://docs.stripe.com/api/v2/signals/account-evaluations.md?api-version=preview) provides risk intelligence for your registration and login flows to detect multi-accounting patterns and suspicious account sharing.
+
+Stripe returns the `user_multi_accounting` and `user_account_sharing` signals synchronously in the evaluation response. Use the results directly in your registration or login flow without waiting for a webhook or polling for completion.
+
+Use these risk estimates alongside your own business rules to decide whether to allow, restrict, or block an attempt. Stripe evaluates customer information and activity, including email addresses and the device, browser, and IP information captured by Radar Sessions. [Report your decision](https://docs.stripe.com/radar/customer-account-evaluations.md#report-outcome) after acting on the result to provide feedback for future evaluations.
+
+- **No payment collection required**: Evaluate risk during registration and at login, before collecting any payment information.
+- **Get risk scores earlier**: Apply decision signals earlier in your workflow to get risk scores sooner (login or registration) than you can from a payment. This can help you make informed decisions about allowing or blocking account access where service abuse is suspected.
+
+### Multi-account abuse 
+
+The `user_multi_accounting` signal estimates the likelihood that an end customer is creating multiple accounts to abuse your service.
+
+### Account sharing abuse 
+
+The `user_account_sharing` signal estimates the likelihood that multiple people are sharing a single customer account.
+
+## Account evaluation lifecycle
+
+Represent your customer with either a v1 `Customer` or a v2 `Account` configured as a customer. Both use the Account Evaluations API described in this guide.
+
+1. A customer attempts to register or log in to your application.
+2. Capture device information for the attempt and identify the customer account, or use their email address for a registration before creating an account.
+3. Request an account evaluation and use the returned risk signals with your business rules to decide whether to allow, restrict, or block the attempt.
+4. Report the decision to Stripe to provide feedback on the evaluation.
+
+The following diagram shows the high-level interactions between you (the business), Stripe, and your end customer at registration time.
+
+A diagram showing the Account Evaluations API sequence of interactions for a registration flow. (See full diagram at https://docs.stripe.com/radar/customer-account-evaluations)
+
+```text
+[Customer] -- Initiates registration --> [Client app]
+[Client app] -- Create Radar Session --> [Stripe API]
+[Stripe API] -- Radar Session ID --> [Client app]
+[Client app] -- Registration data + radar_session --> [Business back end]
+[Business back end] -- Create or retrieve customer account --> [Stripe API]
+[Stripe API] -- Customer account --> [Business back end]
+[Business back end] -- Request account evaluation --> [Stripe API]
+[Stripe API] -- Evaluated signals (score + risk_level) --> [Business back end]
+[Business back end] -- Use scores to decide --> [Business back end]
+[Business back end] -- Allow/block registration --> [Client app]
+[Business back end] -- Report decision --> [Stripe API]
+```
+
+## Create a Radar Session
+
+Create a Radar Session on your registration or login page with [Radar.js](https://docs.stripe.com/radar/radar-session.md#radar-js), or use Stripe.js if the page already loads it. For native apps, use the [Stripe iOS or Android SDK](https://docs.stripe.com/radar/radar-session.md#create-radar-session). Follow the [client library setup instructions](https://docs.stripe.com/radar/radar-session.md#setup) for your integration.
+
+> Radar Sessions expire shortly after creation. Create the session as close to submitting the evaluation as possible to avoid a timeout.
+
+## Create an AccountEvaluation
+
+From your server, request an [AccountEvaluation](https://docs.stripe.com/api/v2/signals/account-evaluations/create.md?api-version=preview) to get risk signals from Stripe. Store your API key in an environment variable or secrets manager, and use a restricted key with the required permissions when possible. See [best practices for managing secret keys](https://docs.stripe.com/keys-best-practices.md).
+
+Send the Radar Session ID to your server with the customer’s registration or login information. Pass that ID in the attempt’s `client_details.radar_session` within `account_activity_details.data`. Stripe uses it to associate the captured device information with this attempt, and records the activity in the same call.
+
+[Create a Customer](https://docs.stripe.com/api/customers/create.md) or use an existing one, or [configure a v2 Account as a customer](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-configuration-customer). Use `account_details.customer` for the v1 Customer ID or `account_details.account` for the customer-configured v2 Account ID. Use the same ID for subsequent activity and payments.
+
+To send registration and login events without requesting a risk score, see [Customer account activity](https://docs.stripe.com/radar/customer-account-activity.md).
+
+### Registration flow
+
+Request the `user_multi_accounting` signal to evaluate customer registrations. Reference the customer account you created or retrieved for this attempt.
+
+#### Customers v1
+
+```curl
+curl -X POST https://api.stripe.com/v2/signals/account_evaluations \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-11-18.preview" \
+  --json '{
+    "account_details": {
+        "customer": "{{CUSTOMER_ID}}"
+    },
+    "requested_signals": [
+        "user_multi_accounting"
+    ],
+    "account_activity_details": {
+        "data": {
+            "type": "registration_attempt",
+            "registration_attempt": {
+                "client_details": {
+                    "radar_session": "rse_****"
+                }
+            }
+        }
+    }
+  }'
+```
+
+#### Accounts v2
+
+```curl
+curl -X POST https://api.stripe.com/v2/signals/account_evaluations \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-11-18.preview" \
+  --json '{
+    "account_details": {
+        "account": "{{CUSTOMER_ACCOUNT_ID}}"
+    },
+    "requested_signals": [
+        "user_multi_accounting"
+    ],
+    "account_activity_details": {
+        "data": {
+            "type": "registration_attempt",
+            "registration_attempt": {
+                "client_details": {
+                    "radar_session": "rse_****"
+                }
+            }
+        }
+    }
+  }'
+```
+
+The response includes the evaluated signal and an evaluation ID. This registration response excerpt uses an illustrative score.
+
+```json
+{
+  "id": "acctevl_123",
+  "object": "v2.signals.account_evaluation",
+  "requested_signals": ["user_multi_accounting"],
+  "pending_signals": [],
+  "evaluated_signals": {
+    "user_multi_accounting": {
+      "score": "80.0",
+      "risk_level": "highest"
+    }
+  }
+}
+```
+
+Save `acctevl_123` from the response’s `id` to [report the decision](https://docs.stripe.com/radar/customer-account-evaluations.md#report-outcome) for this attempt.
+
+### Login flow
+
+Request the `user_account_sharing` signal to evaluate login attempts and detect account sharing patterns. Use the same customer account ID that you used during registration.
+
+#### Customers v1
+
+```curl
+curl -X POST https://api.stripe.com/v2/signals/account_evaluations \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-11-18.preview" \
+  --json '{
+    "account_details": {
+        "customer": "{{CUSTOMER_ID}}"
+    },
+    "requested_signals": [
+        "user_account_sharing"
+    ],
+    "account_activity_details": {
+        "data": {
+            "type": "login_attempt",
+            "login_attempt": {
+                "client_details": {
+                    "radar_session": "{{RADAR_SESSION_ID}}"
+                }
+            }
+        }
+    }
+  }'
+```
+
+#### Accounts v2
+
+```curl
+curl -X POST https://api.stripe.com/v2/signals/account_evaluations \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-11-18.preview" \
+  --json '{
+    "account_details": {
+        "account": "{{CUSTOMER_ACCOUNT_ID}}"
+    },
+    "requested_signals": [
+        "user_account_sharing"
+    ],
+    "account_activity_details": {
+        "data": {
+            "type": "login_attempt",
+            "login_attempt": {
+                "client_details": {
+                    "radar_session": "{{RADAR_SESSION_ID}}"
+                }
+            }
+        }
+    }
+  }'
+```
+
+The response includes the evaluated signal and an evaluation ID. This login response excerpt uses an illustrative score.
+
+```json
+{
+  "id": "acctevl_456",
+  "object": "v2.signals.account_evaluation",
+  "requested_signals": ["user_account_sharing"],
+  "pending_signals": [],
+  "evaluated_signals": {
+    "user_account_sharing": {
+      "score": "65.0",
+      "risk_level": "elevated"
+    }
+  }
+}
+```
+
+Save `acctevl_456` from the response’s `id` to [report the decision](https://docs.stripe.com/radar/customer-account-evaluations.md#report-outcome) for this attempt.
+
+### Handle session creation failures (optional) 
+
+Radar Session creation can fail or time out because of an ad blocker or network error. If this happens, you can still request an evaluation by passing the user’s IP address using `client_details.data` instead of `client_details.radar_session`. You can also include `user_agent` and `referrer` to improve signal quality. For `referrer`, use `document.referrer` from the client if available.
+
+```curl
+curl -X POST https://api.stripe.com/v2/signals/account_evaluations \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-11-18.preview" \
+  --json '{
+    "account_details": {
+        "customer": "{{CUSTOMER_ID}}"
+    },
+    "requested_signals": [
+        "user_multi_accounting"
+    ],
+    "account_activity_details": {
+        "data": {
+            "type": "registration_attempt",
+            "registration_attempt": {
+                "client_details": {
+                    "data": {
+                        "ip": "203.0.113.42",
+                        "user_agent": "Mozilla/5.0 ...",
+                        "referrer": "https://example.com/signup"
+                    }
+                }
+            }
+        }
+    }
+  }'
+```
+
+This fallback provides less device information than a Radar Session. Check the client library error and whether your browser or network blocks requests to Stripe, then retry session creation after correcting the issue. See [Radar Session setup and client examples](https://docs.stripe.com/radar/radar-session.md#setup) to check your integration.
+
+### Risk signals
+
+Stripe returns risk signals in the response based on the evaluation type. Use these signals to make informed decisions about allowing or blocking the action.
+
+| Evaluation type | Signal requested | Description |
+| --- | --- | --- |
+| `registration_attempt` | `user_multi_accounting` | Risk that the same end customer is registering multiple times |
+| `login_attempt` | `user_account_sharing` | Risk that the same account is being used from multiple locations simultaneously |
+
+### Score interpretation
+
+Each signal returns a `score` from 0 to 100 and a corresponding `risk_level` that categorizes the score into a qualitative band. Use the `risk_level` to make quick decisions, or use the raw `score` for fine-grained control.
+
+| Risk level | Score range | Description |
+| --- | --- | --- |
+| `highest` | 75–100 | Indicates a high risk of abuse. Consider blocking or requiring additional verification. |
+| `elevated` | 65–74 | Indicates an elevated risk of abuse. Consider applying additional friction or review. |
+| `normal` | 0–64 | Indicates typical risk. No additional action recommended. |
+
+### Entityless evaluations 
+
+If you can’t create a `Customer` or customer-configured v2 `Account` at registration time, pass `account_details.data.contact_email` instead of `account_details.customer` or `account_details.account` to request `user_multi_accounting`. For `user_account_sharing`, reference a `Customer` or customer-configured v2 `Account`.
+
+> Use a `Customer` or `Account` object whenever possible. It helps Stripe make more accurate risk assessments over time.
+
+Because Stripe has no ID to look up prior activity for an entityless request, you must include the current registration attempt (with its `client_details`) in the same request through `account_activity_details`. Stripe can’t fall back to a previously reported activity as it can for a `Customer` or `Account`.
+
+#### Example of an entityless registration flow
+
+```curl
+curl -X POST https://api.stripe.com/v2/signals/account_evaluations \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-11-18.preview" \
+  --json '{
+    "account_details": {
+        "data": {
+            "contact_email": "jenny.rosen@example.com"
+        }
+    },
+    "requested_signals": [
+        "user_multi_accounting"
+    ],
+    "account_activity_details": {
+        "data": {
+            "type": "registration_attempt",
+            "registration_attempt": {
+                "client_details": {
+                    "radar_session": "{{RADAR_SESSION_ID}}"
+                }
+            }
+        }
+    }
+  }'
+```
+
+## Report outcome
+
+After you act on an account evaluation, report the decision you made. Your feedback can help Stripe improve future risk assessments, especially when you know something about the customer that the score doesn’t reflect.
+
+For example, if you allow a login from a customer you know is legitimate despite a high risk score, reporting `allowed` helps Stripe identify a potential false positive. If you block a registration because you recognize abuse despite a low score, reporting `blocked` helps Stripe identify abuse the evaluation might have missed.
+
+Create an `AccountActivity` with the matching `registration_decision` or `login_decision` type. Set `account_evaluation` to the `acctevl_` ID returned in the corresponding evaluation response. The registration example uses `acctevl_123` from the registration response. For the login example, use `acctevl_456`, set `type` to `login_decision`, and send the status in `login_decision.status`.
+
+You can omit `account_evaluation` when providing `account_details`, but Stripe then records the decision without associating it with a specific evaluation. Include the ID when reporting feedback on an evaluation.
+
+#### Customers v1
+
+```curl
+curl -X POST https://api.stripe.com/v2/signals/account_activities \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-11-18.preview" \
+  --json '{
+    "account_details": {
+        "customer": "{{CUSTOMER_ID}}"
+    },
+    "account_evaluation": "acctevl_123",
+    "type": "registration_decision",
+    "registration_decision": {
+        "status": "blocked"
+    }
+  }'
+```
+
+#### Accounts v2
+
+```curl
+curl -X POST https://api.stripe.com/v2/signals/account_activities \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-11-18.preview" \
+  --json '{
+    "account_details": {
+        "account": "{{CUSTOMER_ACCOUNT_ID}}"
+    },
+    "account_evaluation": "acctevl_123",
+    "type": "registration_decision",
+    "registration_decision": {
+        "status": "blocked"
+    }
+  }'
+```
+
+### Status values
+
+| Status | When to use | Example |
+| --- | --- | --- |
+| `allowed` | You allowed the registration or login to proceed without restrictions. | A user registers and receives full access to your platform. |
+| `restricted` | You allowed the registration or login to proceed, but applied restrictions based on the risk signal. | A new account gains access but receives fewer promotional credits, is placed on a probationary tier, or has limited access to certain features until additional verification. |
+| `blocked` | You blocked the registration or login entirely. The user wasn’t granted access. | A registration attempt is rejected outright, and the user can’t create an account. |
+
+## Retrieve an evaluation 
+
+You can [retrieve an AccountEvaluation](https://docs.stripe.com/api/v2/signals/account-evaluations/retrieve.md?api-version=preview) for up to 180 days after the evaluation was created. This period starts at evaluation creation, not customer account creation.
+
+## Test your integration
+
+Use a `Customer` with one of the following test email addresses in your account evaluation requests to simulate specific risk scores in a sandbox:
+
+| Email address | Risk level | Score |
+| --- | --- | --- |
+| `high_scoring_email@example.com` | `highest` | 80 |
+| `elevated_scoring_email@example.com` | `elevated` | 65 |
+| `normal_scoring_email@example.com` | `normal` | 20 |
+
+## Reuse the customer for payments
+
+If you later [create a PaymentIntent](https://docs.stripe.com/api/payment_intents/create.md), pass the same ID you used for the evaluation: `customer` for a v1 Customer or `customer_account` for a v2 Account configured as a customer.
+
+## Integrate with Better Auth 
+
+If your application uses Better Auth, use the [Radar Better Auth plugin](https://github.com/stripe/radar-better-auth-plugin) to evaluate email and password signups for multi-account abuse and logins for account sharing abuse. The plugin uses the v2 Account Evaluations API.
+
+The plugin is available on npm as [@stripe/radar-better-auth](https://www.npmjs.com/package/@stripe/radar-better-auth). For requirements, installation, configuration, and Customer mapping, follow the [integration instructions in the repository](https://github.com/stripe/radar-better-auth-plugin/tree/main/packages/account-evaluations).
+
+## Review results in the Dashboard 
+
+After you start sending evaluations, use the [Radar overview](https://dashboard.stripe.com/radar) to monitor customer account abuse. Under **Customer account fraud**, select **Multi-accounting abuse signups** to review registrations. Select **Account-sharing abuse logins** to review sign-ins.
+
+> Evaluations can take up to 2 days to appear in the **Customer account fraud** section. To view the most recent evaluations, go to [Multi-accounting abuse signups](https://dashboard.stripe.com/radar/multi-accounting-abuse). For account-sharing results, go to [Account-sharing abuse logins](https://dashboard.stripe.com/radar/account-sharing-abuse).
+
+Select a date range, then filter evaluations by score, abuse reason, reported outcome, email address, or customer ID. The chart shows the distribution of evaluation scores over time, and the table shows the evaluations that match your filters. Select a customer ID to view the customer’s details.
+
+Use the summary metrics to review the results:
+
+| Metric | Meaning |
+| --- | --- |
+| **Multi-accounting abuse rate** or **Account-sharing abuse rate** | The percentage of evaluations that Stripe identifies as abuse during the selected period. Without a reported outcome filter, this metric includes all evaluations in the period and doesn’t change when you filter by score, abuse reason, email, or customer ID. With a reported outcome filter, it includes only evaluations that match your filters. |
+| **Reported outcome rate** | The percentage of matching evaluations for which you reported an outcome to Stripe, including allowed, restricted, and blocked outcomes. |
+
+Check the integration health indicator for missing customer email addresses, Radar Sessions, or IP addresses. Hover over the indicator to view issues detected in the past seven days. To improve evaluation quality, provide the missing data and [report the outcomes](https://docs.stripe.com/radar/customer-account-evaluations.md#report-outcome) of your decisions.
+
+### Understand abuse reasons 
+
+Abuse reasons describe patterns associated with an evaluation. Use them with the score to investigate results and filter evaluations in the Dashboard. An abuse reason alone doesn’t confirm abuse, and an evaluation can have multiple reasons or no reason.
+
+| Abuse reason | Meaning | Available for |
+| --- | --- | --- |
+| **Email reuse** | The same email address was used to register multiple customer accounts with your business in the past seven days. | Multi-accounting abuse |
+| **IP reuse** | The same IP address was used to register multiple customer accounts with your business in the past seven days. Customers can share an IP address when using the same network. | Multi-accounting abuse |
+| **Device fingerprint reuse** | The same device was used to register multiple customer accounts with your business in the past seven days. | Multi-accounting abuse |
+| **Disposable email** | The customer’s email address uses a domain associated with a disposable email service. | Multi-accounting abuse and account-sharing abuse |
+
+Account-sharing evaluations support only the **Disposable email** reason. An empty abuse reason doesn’t indicate that an evaluation has no risk. Use the account-sharing score to assess the result.
+
+========================================================================
+
+# radar/customer-labeling.md
+
+========================================================================
+
+# Customer labeling
+
+Report customer account reviews, restrictions, and suspensions to improve Radar fraud and abuse signals.
+
+Customer labeling lets you report when you review, restrict, or suspend a customer’s account. Stripe uses these outcome signals to improve Radar fraud and abuse signals.
+
+When you submit a label, Stripe creates an [Account Activity](https://docs.stripe.com/api/v2/signals/account-activities/object.md?api-version=2026-09-30.preview). Report an activity each time you review, restrict, or suspend a customer.
+
+Customer labeling is available in private preview. Request access before you report Account Activities.
+
+### Request access to the customer labeling private preview.
+
+Enter your email to request access.
+
+```bash
+curl https://docs.stripe.com/preview/register \
+  -X POST \
+  -H "Content-Type: application/json" \
+  -H "Referer: https://docs.stripe.com/radar/customer-labeling" \
+  -d '{"email": "EMAIL", "preview": "radar_customer_labeling_preview"}'
+```
+
+| Label | Use when | Supported account details |
+| --- | --- | --- |
+| `account_restricted` | You limit a customer’s access but keep their account active. | A `Customer` ID, v2 `Account` ID, or inline account data |
+| `account_suspended` | You disable a customer’s access to their account. | A `Customer` ID, v2 `Account` ID, or inline account data |
+| `account_reviewed` | You complete a review of the customer within your system. | A `Customer` ID, v2 `Account` ID, or inline account data |
+
+For any label, provide the customer’s `Customer` ID, a v2 `Account` ID with a customer configuration, or inline account data. The v2 `Account` must belong to your platform.
+
+## Report a reviewed customer
+
+Create an `account_reviewed` activity after completing a **point-in-time review** of a customer. Stripe uses this report only to improve model training. It doesn’t change the customer’s internal account state.
+
+```curl
+curl -X POST https://api.stripe.com/v2/signals/account_activities \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-11-18.preview" \
+  --json '{
+    "account_details": {
+        "customer": "{{CUSTOMER_ID}}"
+    },
+    "type": "account_reviewed",
+    "account_reviewed": {
+        "outcome": "trusted"
+    },
+    "metadata": {
+        "review_source": "manual"
+    },
+    "occurred_at": "2026-09-10T12:00:00Z"
+  }'
+```
+
+The `account_reviewed` activity supports the following point-in-time review outcomes:
+
+| Outcome | Use when |
+| --- | --- |
+| `trusted` | You’re highly confident that the customer’s behavior is trustworthy. |
+| `other` | Any other review outcome. |
+
+## Report a restricted customer
+
+Create an `account_restricted` activity when you limit a customer’s access. Set `reason` to `abuse` when the restriction is in response to abusive behavior.
+
+```curl
+curl -X POST https://api.stripe.com/v2/signals/account_activities \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-11-18.preview" \
+  --json '{
+    "account_details": {
+        "customer": "{{CUSTOMER_ID}}"
+    },
+    "type": "account_restricted",
+    "account_restricted": {
+        "reason": "abuse"
+    }
+  }'
+```
+
+## Report a suspended customer
+
+Create an `account_suspended` activity when you disable a customer’s access to their account.
+
+```curl
+curl -X POST https://api.stripe.com/v2/signals/account_activities \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-11-18.preview" \
+  --json '{
+    "account_details": {
+        "customer": "{{CUSTOMER_ID}}"
+    },
+    "type": "account_suspended",
+    "account_suspended": {
+        "reason": "abuse"
+    }
+  }'
+```
+
+## Report labels without a Customer or Account ID
+
+If you don’t have a `Customer` or v2 `Account` ID, pass the customer’s email address in `account_details.data.contact_email`. You can use inline account data with `account_reviewed`, `account_restricted`, and `account_suspended` activities.
+
+```curl
+curl -X POST https://api.stripe.com/v2/signals/account_activities \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-11-18.preview" \
+  --json '{
+    "account_details": {
+        "data": {
+            "contact_email": "jenny.rosen@example.com"
+        }
+    },
+    "type": "account_reviewed",
+    "account_reviewed": {
+        "outcome": "trusted"
+    }
+  }'
+```
+
+## Choose a reason
+
+Both `account_restricted` and `account_suspended` labels support the following reasons:
+
+| Reason | Use when |
+| --- | --- |
+| `abuse` | You restricted or suspended the customer for abusive behavior. |
+| `other` | You restricted or suspended the customer for another reason. |
+
+By default, the activity’s `occurred_at` timestamp is the time you create it. If the review, restriction, or suspension happened earlier, provide its timestamp in `occurred_at`. Use `metadata` to attach context such as the review source.
+
+## Next steps
+
+- [Learn about customer abuse prevention](https://docs.stripe.com/radar/customer-abuse-prevention.md)
+- Review the [Account Activities API](https://docs.stripe.com/api/v2/signals/account-activities/create.md?api-version=2026-09-30.preview)
+
+========================================================================
+
+# radar/customer-risk.md
+
+========================================================================
+
+# Customer risk
+
+Assess and respond to fraud or abuse associated with your customers.
+
+Radar assesses customer risk using fraud and abuse signals from the customer’s activity with your business and across the Stripe network. Use custom Radar rules to respond to this assessment when the customer makes a payment.
+
+To use customer risk, you must have the Radar Pro plan and [access to the preview](https://docs.stripe.com/radar/customer-risk.md#request-access).
+
+## Join the preview 
+
+To join, you need an eligible Radar Pro account and permission to manage Radar rules. If your account isn’t on Radar Pro, upgrade before you join.
+
+1. Go to [Radar Overview](https://dashboard.stripe.com/radar) in the Stripe Dashboard.
+2. In **Customer risk**, select **Join preview**, then select **Join preview** again in the dialog.
+
+Joining the preview doesn’t enable any risk controls.
+
+## How it works 
+
+Radar assigns a fraud and abuse risk level to a Stripe [Customer](https://docs.stripe.com/api/customers.md) object. The assessment considers fraudulent and abusive activity throughout the customer lifecycle, including payments, registrations, refunds, and disputes.
+
+The Stripe network graph links activity associated with the customer and their underlying identity using identifiers such as payment methods, devices, and email addresses. This helps Radar detect recurring fraud and abuse patterns across `Customer` objects and businesses that an individual business might not identify from its own activity.
+
+Radar returns the customer’s risk level without exposing information about other Stripe businesses or their customers. The risk level can change as Stripe receives new information.
+
+> #### Customer object required
+> 
+> You must identify the customer with a Stripe Customer ID. Radar doesn’t support customer risk assessments without a `Customer` object.
+
+## Interpret customer risk levels 
+
+Radar assigns a customer risk level of `normal`, `elevated`, `highest`, or `unknown`. The `elevated` and `highest` levels indicate increased fraud or abuse risk. An `unknown` level means that Radar couldn’t determine the customer’s risk.
+
+Evaluate the risk level alongside your policies and other information about the customer. Customers might share identifiers or exhibit similar activity for legitimate reasons, and related customers might receive different risk levels.
+
+## View customer risk in the Dashboard
+
+- **Radar Overview**: In **Customer risk**, see how many customers Radar first flagged as high or elevated risk in the selected period. Radar counts each customer once per risk level and updates the chart daily.
+- **Customers**: Use the **Risk level** column and filter, where available, to find customers by risk level.
+- **Customer details**: Open a customer and go to **Risk analysis** to see their risk level and any available indicators, such as **High refund count** or **Repeated card**. Indicators provide context for your investigation. Not every indicator contributes directly to the overall risk level.
+
+## Respond to customer risk 
+
+Write custom Radar rules to block or review payments based on customer risk. These rules apply when Radar evaluates a payment and don’t take action on the customer outside the payment flow.
+
+### Enable the customer risk control 
+
+The customer risk control blocks a payment when Radar assigns the customer a risk level of `highest`. The control is disabled by default.
+
+Before enabling the control, assess its potential effect on your payments:
+
+1. Go to [Risk controls](https://dashboard.stripe.com/settings/radar/risk-controls) in the Dashboard.
+2. Select **Customer risk**.
+3. Choose a date range to test the control against past payments.
+4. Review the projected impact. Compare individual matching payments with your policies and false-positive tolerance.
+5. Select **Enable control**.
+
+After enabling the control, use its overview page to monitor blocked payment volume and review affected payments.
+
+### Write custom rules 
+
+Use the `customer_risk_level` attribute in [custom Radar rules](https://docs.stripe.com/radar/rules.md) to define how Radar responds to each customer risk level. Supported values are `normal`, `elevated`, and `highest`. For example:
+
+- `Block if :customer_risk_level: = 'highest'`
+- `Review if :customer_risk_level: = 'elevated'`
+
+The `highest` value indicates the greatest assessed customer abuse risk. Block matching payments only if that action aligns with your policies and backtest results. For `elevated`, use manual review or combine the attribute with other risk criteria instead of blocking a payment based only on the customer risk level.
+
+Before enabling your rules, [backtest them](https://docs.stripe.com/radar/testing.md#rules) against historical payments. Evaluate the results based on your policies and false-positive tolerance.
+
+## Analyze customer risk in Stripe Sigma 
+
+If you use Stripe Sigma, query the `radar_consumer_abuse_risk_levels` table to investigate customers with an `elevated` or `highest` customer abuse risk level.
+
+Each row identifies the `Customer` object and the assessment time. The table includes the overall `customer_abuse_risk_level` and the following metrics calculated over the previous 90 days:
+
+- Fraudulent dispute and early fraud warning rates
+- Fraudulent and non-fraudulent refund rates
+- Non-fraudulent dispute rates
+- Authorization rates
+- Suspected card testing rates
+- Unpaid invoice rates
+
+Metrics with the `customer_` prefix describe activity associated with a specific `Customer` object. Metrics with the `entity_` prefix aggregate activity across related `Customer` objects that Stripe associates with the same underlying identity.
+
+Use these metrics alongside your policies and customer context to investigate an increased risk level before changing your rules.
+
+## Receive customer risk updates 
+
+Webhook delivery requires separate approval, even if your account already has access to the customer risk preview.
+
+### Request access to customer risk webhooks.
+
+Enter your email to request access.
+
+```bash
+curl https://docs.stripe.com/preview/register \
+  -X POST \
+  -H "Content-Type: application/json" \
+  -H "Referer: https://docs.stripe.com/radar/customer-risk" \
+  -d '{"email": "EMAIL", "preview": "customer_risk_webhook_preview"}'
+```
+
+After Stripe approves webhook access for your account, [set up a thin webhook event destination](https://docs.stripe.com/webhooks.md#create-webhook-endpoint) in Workbench and select `v2.signals.account_signal.customer_risk_ready` as an event to receive.
+
+Stripe evaluates customer risk asynchronously. When a customer’s risk level changes, Stripe creates a `customer_risk` [AccountSignal](https://docs.stripe.com/api/v2/signals/account-signals/object.md?api-version=2026-10-28.preview). If your account has webhook access, Stripe sends a `v2.signals.account_signal.customer_risk_ready` event notification.
+
+This thin event has an empty `data` property. The `related_object.id` property identifies the `AccountSignal` containing the assessment:
+
+Verify webhook signatures before processing events.
+
+```json
+{
+  "id": "evt_123",
+  "object": "v2.core.event",
+  "type": "v2.signals.account_signal.customer_risk_ready",
+  "created": "2026-10-08T00:00:10.000Z",
+  "related_object": {
+    "id": "acctsig_123",
+    "type": "v2.signals.account_signal",
+    "url": "/v2/signals/account_signals/acctsig_123"
+  },
+  "data": {}
+}
+```
+
+### Retrieve the customer risk signal 
+
+Use `related_object.id` from the event notification to retrieve the `AccountSignal`:
+
+Set the `Stripe-Version` header to `2026-10-14.preview` or a later preview version when you retrieve the `AccountSignal`. The thin webhook notification itself is unversioned.
+
+```curl
+curl https://api.stripe.com/v2/signals/account_signals/acctsig_123 \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-11-18.preview"
+```
+
+The response contains the Stripe `Customer` ID and its assessed risk level:
+
+```json
+{
+  "id": "acctsig_123",
+  "object": "v2.signals.account_signal",
+  "created": "2026-10-08T00:00:00.000Z",
+  "type": "customer_risk",
+  "account_details": {
+    "customer": "cus_123"
+  },
+  "customer_risk": {
+    "risk_level": "highest",
+    "additional_details": {
+      "indicators": [
+        {"indicator": "shared_card_many_customers"}
+      ]
+    }
+  }
+}
+```
+
+When indicators are available, the AccountSignal includes them in `customer_risk.additional_details.indicators`. Each entry contains an `indicator` value, such as `shared_card_many_customers`. The webhook event itself doesn’t contain indicators. Use `related_object.id` from the event to retrieve the AccountSignal. For the possible values, see [Customer risk indicators](https://docs.stripe.com/api/v2/signals/account-signals/object.md?api-version=2026-10-28.preview#v2_account_signal_object-customer_risk-additional_details-indicators).
+
+The `account_details.customer` property identifies the corresponding `Customer` object. The `customer_risk.risk_level` property contains the assessed risk level.
+
+## See also 
+
+- [Customer abuse prevention](https://docs.stripe.com/radar/customer-abuse-prevention.md)
+- [Custom Radar rules](https://docs.stripe.com/radar/rules.md)
+- [Backtest Radar rules](https://docs.stripe.com/radar/testing.md#rules)
+- [Stripe Sigma](https://docs.stripe.com/data/sigma.md)
+
+========================================================================
+
+# radar/free-trial-abuse.md
+
+========================================================================
+
+# Free trial abuse prevention
+
+Detect and block customers likely to abuse free trials.
+
+Free trial abuse can occur when customers exploit free trials to access your product without intending to pay when required by your terms. Common patterns include using prepaid or virtual cards, or repeatedly signing up with the same card across multiple accounts.
+
+Radar provides a free trial abuse control that automatically detects and blocks high-risk trial starts before they convert to subscriptions. You can enable it on the [Risk controls](https://dashboard.stripe.com/settings/radar/risk-controls) page in the Dashboard.
+
+## How it works
+
+Radar blocks subscriptions from customers who are unlikely to pay at the end of the free trial. If the risk is high, Radar blocks the trial from starting before the customer can gain access to your product.
+
+To evaluate trial starts, Radar must know which payment method collections represent a free trial. We recommend integrating with [Checkout Sessions](https://docs.stripe.com/payments/checkout.md), which automatically evaluates trial starts with no code changes.
+
+Follow the steps below to set up your integration.
+
+## Enable Radar to detect trial starts
+
+We recommend integrating with [Checkout Sessions](https://docs.stripe.com/payments/checkout.md) in `subscription` mode, which automatically detects trial starts with no code changes required.
+
+When you use Checkout Sessions, Radar can automatically detect trial starts if you do any of the following to create free trials:
+
+- Set [subscription_data.trial_period_days](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-subscription_data-trial_period_days)
+- Set [subscription_data.trial_end](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-subscription_data-trial_end)
+- Use [coupons](https://docs.stripe.com/billing/subscriptions/coupons.md) to create 100% off trials
+
+If you integrate with the [Subscriptions API](https://docs.stripe.com/api/subscriptions.md), you must make a one-time code change for this control to work. Before continuing, complete the steps in the [Radar free trial abuse integration guide](https://support.stripe.com/questions/enabling-the-radar-free-trial-abuse-integration).
+
+If you integrate with the [Setup Intents API](https://docs.stripe.com/api/setup_intents.md) or [Payment Intents API](https://docs.stripe.com/api/payment_intents.md), the `radar_options.is_free_trial_transaction` parameter is available in [private preview](https://docs.stripe.com/radar/free-trial-abuse.md#request-access). Request access to use this parameter to identify trial starts.
+
+### Request access to the free trial abuse Radar options API parameter
+
+Enter your email to request access.
+
+```bash
+curl https://docs.stripe.com/preview/register \
+  -X POST \
+  -H "Content-Type: application/json" \
+  -H "Referer: https://docs.stripe.com/radar/free-trial-abuse" \
+  -d '{"email": "EMAIL", "preview": "trial_abuse_prevention_preview"}'
+```
+
+## Enable Radar for saved payment methods in the Dashboard
+
+After updating your integration, go to the [Radar Settings](https://dashboard.stripe.com/settings/radar/) page and enable **Radar on payment methods saved for future use**.
+
+## Enable the control in the Dashboard
+
+After enabling **Radar for saved payment methods**, go to the [Risk controls](https://dashboard.stripe.com/settings/radar/risk-controls) page and enable **Free trial abuse**. Before selecting this control, you can review backtesting data to see how the control would have performed on your recent trial starts.
+
+## Monitor trial starts
+
+You can review blocked trial starts on the [Risk controls](https://dashboard.stripe.com/settings/radar/risk-controls) page in the Dashboard.
+
+To query blocked trial starts in [Stripe Sigma](https://docs.stripe.com/data/sigma.md), use the `rule_decisions` table with the `block_if_high_free_trial_abuse_risk` rule ID:
+
+```sql
+-- Setup attempts blocked by the free trial abuse control
+SELECT *
+FROM rule_decisions
+WHERE rule_id = 'block_if_high_free_trial_abuse_risk'
+```
+
+To view the number of blocked SetupIntents and customers:
+
+```sql
+SELECT
+  COUNT(DISTINCT setup_intent_id) AS blocked_setup_intents,
+  COUNT(DISTINCT customer_id) AS blocked_customers
+FROM rule_decisions r
+JOIN setup_intents s ON r.setup_intent_id = s.id
+WHERE rule_id = 'block_if_high_free_trial_abuse_risk'
+```
 
 ========================================================================
 
@@ -117271,6 +118305,180 @@ Radar operates on a per-charge level, which means that during a [PaymentIntent l
 
 ========================================================================
 
+# radar/pay-as-you-go-abuse.md
+
+========================================================================
+
+# Pay-as-you-go abuse evaluation
+
+Learn how to identify subscription customers at risk of service abuse by not paying their next invoice.
+
+The Radar API provides a pay-as-you-go abuse signal that can help you identify subscription customers who are likely to abuse the platform by intentionally not paying their next invoice. Use this signal for post-paid billing models where customers accumulate usage before being charged. For example, use it for usage-based services that bill at the end of the month.
+
+Use this signal to manually review high-risk accounts, issue an early invoice, or limit product access before a billing cycle ends.
+
+## How it works
+
+To receive a non-payment abuse risk signal, simulate a future invoice payment instead of evaluating a payment at checkout. The risk signal indicates whether the customer’s upcoming invoice is at risk of abuse.
+
+A diagram showing the non-payment abuse evaluation flow for a subscription. (See full diagram at https://docs.stripe.com/radar/pay-as-you-go-abuse)
+
+```text
+[Your server] -- POST billing_evaluations (simulated invoice) --> [Stripe API]
+[Stripe API] -- signals.non_payment_abuse.risk_level --> [Your server]
+[Your server] -- Take action (review, limit usage, or issue an early invoice) --> [Your server]
+```
+
+Use the [Create a Billing Evaluation](https://docs.stripe.com/api/radar/billing-evaluation/create.md?api-version=preview) endpoint to evaluate subscriptions outside of a checkout flow, such as from a background worker during a billing cycle.
+
+### When to evaluate a customer 
+
+Non-payment abuse risk changes throughout a customer’s billing lifecycle. The signal becomes more accurate as you learn more about the invoice amount and payment method. You can predict non-payment at three points in the lifecycle, each requiring a different control.
+
+The subscription billing lifecycle, from saving a customer's card to paying an invoice. The diagram shows three points for predicting non-payment: Case 1 during the first billing cycle, Case 2 when usage accrues mid-cycle, and Case 3 during the next billing cycle. (See full diagram at https://docs.stripe.com/radar/pay-as-you-go-abuse)
+
+```text
+[User saves card] --> [Subscription created]
+[Subscription created] --> [Usage accrues]
+[Usage accrues] --> [Invoice created]
+[Invoice created] --> [PaymentIntent created]
+[PaymentIntent created] --> [Payment succeeds]
+[PaymentIntent created] --> [Payment fails]
+[Payment succeeds] --> [Next billing cycle]
+[Next billing cycle] --> [Usage accrues]
+[Case 3: Subsequent cycles]
+[Case 1: First billing cycle]
+[Case 2: Mid-cycle]
+```
+
+| Billing stage | When to evaluate | Risk signal | Recommended action |
+| --- | --- | --- | --- |
+| Case 1: First billing cycle | When a customer signs up and saves a payment method, such as when you confirm a [SetupIntent](https://docs.stripe.com/api/setup_intents.md) or create a subscription | Non-payment abuse isn’t available at this stage because no usage has accrued and there’s no invoice amount to evaluate. Instead, use [free trial abuse prevention](https://docs.stripe.com/radar/free-trial-abuse.md), which evaluates the customer when they save a payment method. | Block the payment method setup if the risk is high. |
+| Case 2: Mid-cycle | During the billing cycle, as usage accrues | Non-payment abuse, with the actual or estimated amount accrued so far passed as `payment_details.amount`. | Issue an early invoice, request a prepayment, or pause the service. |
+| Case 3: Subsequent cycles | Before each recurring invoice finalizes, and again as usage accrues mid-cycle | Non-payment abuse, with the upcoming invoice amount passed as `payment_details.amount`. | Flag the renewal for manual review or require a credit top-up before allowing usage to continue. |
+
+The signal is most accurate when `payment_details.amount` is close to the final invoice amount. Instead of evaluating risk only at the beginning of a billing cycle, re-evaluate it as usage accrues and pass the latest projected amount each time.
+
+## Create a billing evaluation 
+
+To request a non-payment abuse risk level, provide a tokenized card payment method, customer reference or inline customer attributes, and an expected invoice amount.
+
+Identify the customer using exactly one of the following fields:
+
+- `customer_details.customer`: Pass a Customer ID.
+- `customer_details.customer_account`: Pass the ID of a customer-configured [Account](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer).
+- `customer_details.data`: Pass the customer’s attributes inline if the customer isn’t represented by a [Customer](https://docs.stripe.com/api/customers/object.md) or an Account.
+
+These fields are mutually exclusive, and every request must include one of them.
+
+An email address is also required. If you pass `customer_details.data`, include `data.email`. If you reference a Customer or an Account, the referenced object must have an email address. Otherwise, the request returns a `400` error.
+
+#### Customers v1
+
+```curl
+curl https://api.stripe.com/v1/radar/billing_evaluations \
+  -u "<<YOUR_SECRET_KEY>>:" \
+  -H "Stripe-Version: 2026-11-18.preview" \
+  -d "payment_details[amount]=2500" \
+  -d "payment_details[currency]=usd" \
+  -d "payment_details[payment_method_details][payment_method]={{PAYMENT_METHOD_ID}}" \
+  -d "customer_details[customer]={{CUSTOMER_ID}}"
+```
+
+#### Accounts v2
+
+```curl
+curl https://api.stripe.com/v1/radar/billing_evaluations \
+  -u "<<YOUR_SECRET_KEY>>:" \
+  -H "Stripe-Version: 2026-11-18.preview" \
+  -d "payment_details[amount]=2500" \
+  -d "payment_details[currency]=usd" \
+  -d "payment_details[payment_method_details][payment_method]={{PAYMENT_METHOD_ID}}" \
+  -d "customer_details[customer_account]={{CUSTOMER_ACCOUNT_ID}}"
+```
+
+Stripe returns a `signals.non_payment_abuse` object in the response:
+
+```json
+{
+  "id": "beval_***",
+  "object": "radar.billing_evaluation",
+  "created_at": 1704067200,
+  "livemode": true,
+  "metadata": {},
+  "signals": {
+    "non_payment_abuse": {
+      "evaluated_at": 1704067200,
+      "risk_level": "normal"
+    }
+  }
+}
+```
+
+The response includes only the `non_payment_abuse` signal. Use `signals.non_payment_abuse.risk_level` in your evaluation logic.
+
+### Retrieve payment details from a subscription
+
+To evaluate a Stripe Billing subscription, retrieve the required inputs from the subscription and its upcoming invoice.
+
+First, retrieve the payment method and customer from the subscription:
+
+```curl
+curl -G https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}} \
+  -u "<<YOUR_SECRET_KEY>>:" \
+  -d "expand[]=customer"
+```
+
+Get the invoice amount:
+
+```curl
+curl https://api.stripe.com/v1/invoices/create_preview \
+  -u "<<YOUR_SECRET_KEY>>:" \
+  -d "customer={{CUSTOMER_ID}}" \
+  -d "subscription={{SUBSCRIPTION_ID}}"
+```
+
+Use the subscription’s `default_payment_method`, or the customer’s `invoice_settings.default_payment_method`), and `amount_due` from the upcoming invoice.
+
+## Risk levels 
+
+| Value | Description |
+| --- | --- |
+| `normal` | This level is low risk. No action is required. |
+| `elevated` | This level is moderate risk. Consider manual review or usage limits. |
+| `highest` | This level is high risk. Consider pausing usage or requiring prepayment. |
+| `low` | This level is low risk. No action is required. |
+| `not_assessed` | This signal wasn’t assessed. |
+| `unknown` | The risk level is unknown. |
+
+## Sandbox behavior
+
+In a sandbox, the following test cards return a predefined `signals.non_payment_abuse.risk_level`. Pass a test `PaymentMethod` ID in `payment_details.payment_method_details.payment_method`, or create a `PaymentMethod` using one of the card numbers and pass the resulting `pm_...` ID.
+
+#### PaymentMethods
+
+| PaymentMethod | Risk level |
+| --- | --- |
+| `pm_card_radarBlock` | `highest` |
+| `pm_card_riskLevelHighest` | `highest` |
+| `pm_card_riskLevelElevated` | `elevated` |
+
+#### Card numbers
+
+| Card number | Risk level |
+| --- | --- |
+| 4100000000000019 | `highest` |
+| 4000000000004954 | `highest` |
+| 4000000000009235 | `elevated` |
+
+All other test cards, including those listed on the [fraud prevention testing](https://docs.stripe.com/testing.md?testing-method=payment-methods#fraud-prevention) page, return a `risk_level` of `not_assessed`.
+
+## API behavior
+
+This endpoint fails open. A `4xx` or `5xx` response from Stripe doesn’t affect your subscription or billing flow. You can retry the request or proceed without the risk signal.
+
+========================================================================
+
 # radar/radar-session.md
 
 ========================================================================
@@ -117393,6 +118601,67 @@ Verify your integration by ensuring that the following is present in your API re
     "session": "{{RADAR_SESSION_ID}}"
 }
 ...
+```
+
+========================================================================
+
+# radar/refund-abuse.md
+
+========================================================================
+
+# Refund abuse prevention
+
+Use refund abuse signals to detect and prevent serial refund abuse patterns.
+
+Refund abuse happens when customers request refunds for goods or services they’ve already received and plan to keep.
+
+A customer might:
+
+- Falsely claim a product wasn’t delivered or was defective
+- Request a refund after fully consuming a digital good or service
+- Repeatedly request refunds across multiple transactions on the same card or account
+
+Radar assesses the likelihood that a payment is from a serial refund abuser.
+
+You can enable the refund abuse risk control on the [risk controls](https://dashboard.stripe.com/settings/radar/risk-controls) page in the Dashboard to automatically block these payments, or use the refund abuse risk level to write custom rules.
+
+## How the refund abuse risk level works
+
+Radar assigns a refund abuse risk level (`refund_abuse_risk_level`) to each payment, based on the customer’s refund behavior across Stripe. Possible values are `normal`, `elevated`, and `highest`.
+
+The risk level reflects the likelihood that a payment will result in a refund policy violation, or that a refund is from a customer violating your policies. It doesn’t reflect the likelihood that the payment is fraudulent or the customer is malicious. Use the refund abuse risk level to enforce your refund abuse policies, not as a standalone fraud signal.
+
+## Block or review payments based on refund abuse risk
+
+### Enable the refund abuse risk control
+
+Enable the refund abuse risk control on the [risk controls](https://dashboard.stripe.com/settings/radar/risk-controls) page in the Dashboard. Radar then automatically blocks payments from customers who are likely refund abusers. You can monitor performance and review affected payments in the Dashboard.
+
+This control applies to card payments only.
+
+### Write custom rules
+
+For more granular control, write custom rules using the `refund_abuse_risk_level` attribute to act on payments that match `normal`, `elevated`, or `highest`. For example:
+
+- `Block if :refund_abuse_risk_level: = 'highest'`
+- `Review if :refund_abuse_risk_level: = 'elevated'`
+
+## Enforce policies when customers request refunds
+
+Send refund requests from your customers to Stripe to automatically enforce policy rules based on each customer’s refund history and risk level.
+
+Request access to the preview to try refund-time abuse prevention and provide feedback.
+
+### Request access to refund-time abuse prevention.
+
+Enter your email to request access.
+
+```bash
+curl https://docs.stripe.com/preview/register \
+  -X POST \
+  -H "Content-Type: application/json" \
+  -H "Referer: https://docs.stripe.com/radar/refund-abuse" \
+  -d '{"email": "EMAIL", "preview": "refund_abuse_prevention_preview"}'
 ```
 
 ========================================================================
@@ -122937,6 +124206,654 @@ As your business grows, it’s important to make sure you regularly maintain you
 - **Regularly monitor rules to make sure they’re updated:** Evolve your rules accordingly for billing models, customer types, and edge cases that can regularly change. To make sure that revenue treatments remain predictable, periodically check your rules so they’re up-to-date in terms of hierarchy and effective period.
 
 - **Check if your accounting period is open or closed when applying new rules:** If the effective period for a new rule overlaps with a closed accounting period, it generates corrections if you retroactively apply the rules to transactions from past (closed) accounting periods. To prevent this, reopen your books by opening your accounting period prior to adding the rule.
+
+========================================================================
+
+# risk/fraud/advanced-fraud-detection.md
+
+========================================================================
+
+# Advanced fraud detection
+
+Learn about tools developers can use to maximize Stripe's ability to prevent fraudulent payments.
+
+[Stripe.js](https://docs.stripe.com/js.md) is Stripe’s JavaScript library designed to enable businesses to securely collect sensitive payment information from the customer’s browser. The [Stripe In-App Payments](https://docs.stripe.com/payments/mobile.md) provides the native iOS and Android counterparts to Stripe.js.
+
+Stripe.js and the mobile SDKs provide advanced fraud detection by looking at risk factors about device characteristics and user activity that help distinguish between legitimate and fraudulent transactions. These risk factors power Stripe’s fraud prevention systems, such as *Radar* (Stripe Radar helps detect and block fraud by using machine learning. It's built into Stripe and requires no additional setup to get started). The risk factors are transmitted to Stripe’s back end by periodically making requests to the `m.stripe.com` endpoint.
+
+Also, on each page where you load Stripe.js, it can load hCaptcha. hCaptcha is a type of CAPTCHA that helps stop fraud and provides additional risk factors to Stripe while being low friction for legitimate customers. To opt out of use of hCAPTCHA integration, reach out to [Stripe Support](https://support.stripe.com/contact/login).
+
+Our goal is to maximize payments from legitimate customers while minimizing fraud. Fraud can be one of the most challenging aspects of running an online business. Even businesses that don’t typically see significant amounts of fraud can see sudden, unexpected, and costly attacks. Stripe prevents more than 500 million USD in payment fraud for Stripe businesses every month. To do that, we collect and analyze information that helps us identify bad actors and bots, including both transactional data (such as amount, customer shipping address, date, and so on) and advanced fraud detection risk factors (device and activity risk factors).
+
+The details of what we collect and how we use it are disclosed in our [privacy policy](https://stripe.com/privacy) and [cookie policy](https://stripe.com/cookies-policy/legal).
+
+## Types of risk factors
+
+### Device characteristics
+
+Device characteristics are risk factors about a customer’s browser, screen, or device. They help Stripe identify configurations consistent with anomalous browsing behavior, as well as compare this behavior to similar patterns observed across other businesses on Stripe’s network. Combinations of these parameters that are rare or unlikely to reflect a real user’s computing environment can expose fraudulent transactions.
+
+### Activity indicators
+
+Advanced fraud detection risk factors also include activity indicators from actual shoppers that help us distinguish legitimate shoppers from fraudulent purchasers and bots. For example, bots tend to move through a website and checkout form much faster than a real person would; card numbers are also frequently copy-pasted rather than typed. These risk factors include mouse activity indicators and how long a user spends on different pages when shopping, which are both predictive of bot-like behavior across the duration of a session.
+
+Stripe gathers data about the contents of the page only if they correspond to input fields in Stripe Elements. For example, Stripe might collect an email address to prefill Link signup and login. If the Stripe Element doesn’t have an email field, Stripe won’t collect that information from the contents of the page. This information is never saved. Risk factors corresponding to user activity are scoped to a single shopping session on a single site or app and aren’t linked across different shopping sessions, sites, or apps.
+
+## When risk factors are collected
+
+The more activity Stripe’s fraud engines can observe, the better Stripe’s fraud prevention will be. Stripe therefore encourages including Stripe.js on every page of the shopping experience, not just the checkout page. This level of Stripe.js coverage gives Stripe the richest possible set of such risk factors to distinguish fraudulent purchasers from real customers.
+
+If Stripe.js isn’t used at all, the business must take on the full responsibility of *PCI compliance* (Any party involved in processing, transmitting, or storing credit card data must comply with the rules specified in the Payment Card Industry (PCI) Data Security Standards. PCI compliance is a shared responsibility and applies to both Stripe and your business), and additional fraud risk.
+
+The iOS and Android SDK collect advanced fraud detection risk factors for an app when the SDK object is instantiated. The data is only transmitted to Stripe during a tokenization request.
+
+## Data privacy
+
+This advanced fraud detection risk factor data is never used for advertising and won’t be rented, sold, or given to advertisers, as outlined in our [privacy policy](https://stripe.com/privacy). Stripe only uses this data for fraud detection and security purposes, and retains it for as long as it’s useful for the purposes of fraud detection and security.
+
+Internally, this data is subject to strict access control policies enforced by Stripe, and restricted to a small number of Stripe employees working on fraud prevention and security.
+
+## Disable advanced fraud detection
+
+Stripe users can decide to disable the collection of advanced fraud detection risk factors on their own websites and apps. Doing so increases their risk of fraud, especially [card testing](https://docs.stripe.com/risk/fraud/fraud-types.md#card-testing). Stripe will continue to collect fraud detection risk factors on Stripe domains, like on [Stripe Checkout](https://docs.stripe.com/payments/checkout.md) payment pages.
+
+Additionally, disabling advanced fraud detection doesn’t affect the collection of events logged when a customer interacts with Stripe-managed fields in your checkout page (we use these events to prevent fraud and make sure Stripe Elements is working) nor basic device information collected during [3D Secure 2 authentication](https://support.stripe.com/questions/3d-secure-2-device-information) (we’re required to send this information to the issuing bank for their risk analysis).
+
+### Stripe.js 
+
+To disable advanced fraud detection risk factors with [Stripe.js](https://docs.stripe.com/js/including), set `advancedFraudSignals` as a query parameter in the Stripe.js script tag, or update to the latest version of the [Stripe.js module](https://github.com/stripe/stripe-js), use the `pure` export, and call `setLoadParameters`:
+
+#### HTML
+
+```html
+<script src="https://js.stripe.com/endive/stripe.js?advancedFraudSignals=false"></script>
+```
+
+### iOS SDK
+
+To disable advanced fraud detection risk factors with the [Stripe iOS SDK](https://github.com/stripe/stripe-ios), update to iOS SDK v19.1.1 or later. When configuring the Stripe SDK, set the `advancedFraudSignalsEnabled` property:
+
+#### Swift
+
+```swift
+StripeAPI.defaultPublishableKey = "<<YOUR_PUBLISHABLE_KEY>>"
+StripeAPI.advancedFraudSignalsEnabled = false
+```
+
+### Android SDK
+
+To disable advanced fraud detection risk factors with the [Android SDK](https://github.com/stripe/stripe-android), update to Android SDK v14.4.0 or later. When configuring the Stripe SDK, set the `advancedFraudSignalsEnabled` property before instantiating or accessing any Stripe SDK objects:
+
+#### Kotlin
+
+```kotlin
+class MyApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+
+        Stripe.advancedFraudSignalsEnabled = false
+
+        PaymentConfiguration.init(
+            applicationContext,
+            "<<YOUR_PUBLISHABLE_KEY>>"
+        )
+    }
+}
+```
+
+========================================================================
+
+# risk/fraud/best-practices.md
+
+========================================================================
+
+# Best practices for preventing fraud
+
+Learn how to use best practices to protect against disputes and fraudulent payments.
+
+Creating an effective dispute and fraud prevention strategy that best suits your business can help prevent fraud from occurring. By employing some of these best practices as part of your overall strategy, you can avoid excessive chargebacks and reduce potential customer burden and losses.
+
+## Tools for everyone
+
+These are tools that any Stripe user can implement to reduce fraud and dispute incidents.
+
+### Be clear and transparent with your customers 
+
+Clear and frequent contact with your customers can help prevent many of the [reasons](https://docs.stripe.com/disputes/categories.md) for disputes. By responding to issues and processing refunds or replacement orders quickly, your customers are less likely to take the time to dispute a payment. Make your customer service contact information easy to find, keep customers updated throughout their order process, and provide updates about deliveries.
+
+> Include a clear description of your refund and cancellation policies in your terms of service. You can require your users to agree to your terms of service to increase the likelihood that card issuers respect your policies in the event of a dispute.
+
+- [ ] Require ToS Agreement
+      In general, make your terms of service and policies easy to find on your website, and require customers to agree to them. Rather than only linking to them during checkout, provide a full version of them on the checkout page or as a pop-up with a requirement to agree to them prior to submitting the order.
+
+- [ ] Show complete policy
+      Card issuers can be very specific about how you present your policies. If you have a checkbox your customer must accept that only contains a link, the issuer might reject it as unsatisfactory evidence that your customer was aware of your policies. There must be reasonable evidence that you presented your customer with a full copy of your policies prior to their purchase.
+
+- [ ] Track shipping
+      When shipping physical goods to customers, use carriers and services that provide online tracking and delivery confirmation whenever possible. Provide this information to your customers as soon as it’s available (if you need to submit tracking information as dispute evidence, be aware that card issuers don’t follow links so screenshots must be provided).
+
+- [ ] Use clear statement descriptors
+      Set a recognizable name for your [statement descriptor](https://docs.stripe.com/get-started/account/set-up.md#public-business-information) through your [account settings](https://dashboard.stripe.com/settings/account/?support_details=true). We recommend using your website domain or business name to make sure customers can easily identify their purchase when they look at their statement.
+
+      Statement descriptors are limited to between 5 and 22 characters. They must contain at least one letter and can’t use the special characters `<`, `>`, `'`, or `"`.
+
+- [ ] Separate your business accounts
+      Avoid using the same Stripe account for separate businesses. Each Stripe account should represent a single business, which allows for separate statement descriptors and contact information. If you need to process payments for multiple businesses, create [additional accounts](https://docs.stripe.com/get-started/account/multiple-accounts.md) for each.
+
+### Consider proactively refunding suspicious payments
+
+Immediately refund any payment you’re [sure is fraud](https://docs.stripe.com/risk/fraud/identifying-fraud.md) (unless you’re covered by some form of *liability shift* (With some 3D Secure transactions, the liability for fraudulent chargebacks (stolen or counterfeit cards) shifts from you to the card issuer), such as with [3D Secure](https://docs.stripe.com/payments/3d-secure/authentication-flow.md#disputed-payments)). If you know you’re going to receive a fraud dispute on it, you can save yourself the [dispute fee](https://docs.stripe.com/disputes/how-disputes-work.md#dispute-fees), the increase to your [dispute rate](https://docs.stripe.com/disputes/measuring.md#dispute-rate-usage), and the potential loss of product by fully refunding the fraudulent payment.
+
+> While customers can’t dispute fully refunded payments, they can still dispute partially refunded payments. Card network rules even allow for a payment that has been partially refunded to be disputed for the full payment amount.
+
+However, sometimes you might suspect a payment is fraud, but your suspicions fall short of absolute certainty. Sometimes it makes sense to aggressively refund every charge that falls into this gray area and sometimes it doesn’t.
+
+You might want to pursue an aggressive refund strategy if any of the following apply:
+
+- **Order not yet fulfilled**. The loss of your product could be prevented by a refund. That is, if you haven’t already committed your product or service in some irreversible way by the time you suspect fraud, you might want to be more aggressive in refunding. Whereas if your product or service was irretrievable—for example, the product already shipped, or the service has already been used—it might make more sense *not* to refund, and to wait and see if it does turn out to be fraud.
+- **Excessive disputes**. Your recent dispute activity has been [excessive](https://docs.stripe.com/disputes/measuring.md#excessive-dispute-activity) by *card network* (A network that processes the transactions of a particular card brand. It might be an intermediary in front of an issuing bank as with Visa or Mastercard, or a standalone entity as with American Express) definitions, which could put your account standing with Stripe at risk or put you at risk of being identified into a chargeback monitoring program.
+- **Chargeback monitoring program**. You’re already in a [chargeback monitoring program](https://docs.stripe.com/disputes/monitoring-programs.md) and need to exit the program.
+- **New or small business**. Your business has small enough payment volume (say, fewer than 100 payments per month) that one or two fraud disputes can have a very outsized impact on your [dispute rate](https://docs.stripe.com/disputes/measuring.md#dispute-rate-usage), even if you otherwise have little dispute activity.
+
+If none of the above apply, you might want to be more conservative with how frequently you proactively refund charges you suspect are fraudulent.
+
+> #### Refunding a payment as fraud
+> 
+> To refund a payment, in the [Dashboard](https://dashboard.stripe.com), select the payment and click **Refund as fraud**. This refunds the payment and reports it as fraudulent to Stripe so that we can further improve our fraud detection.
+
+### Delay shipping orders
+
+If you ship physical goods, consider delaying the shipment by 24-48 hours. This time gives cardholders a chance to spot and report any fraud on their accounts. You would still receive a fraud dispute in this scenario, but at least you wouldn’t also lose the merchandise. Not all cardholders check their statements on a daily basis, however, and their card issuer might not proactively notify them about the transaction.
+
+Consider *customers* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments) who request overnight or expedited shipping to be higher risk, because the increased cost of these services doesn’t matter to fraudulent actors. One tactic you can use to identify these types of payments is to offer same day or overnight shipping at a disproportionally high cost, many times more expensive than any other shipping option you provide.
+
+It’s less likely that a legitimate customer would pay such a high cost, but a fraudulent actor would want the goods to be shipped as soon as possible regardless of the additional cost. You can then manually screen any customers that opt for the anomalously expensive shipping option and examine the order to determine if it looks genuine. Using a [separate auth and capture process](https://docs.stripe.com/risk/fraud/best-practices.md#use-auth-and-capture-when-creating-payments) together with [Radar reviews](https://docs.stripe.com/risk/fraud/best-practices.md#manually-review-payments) is a good way to do so.
+
+### Ship to a verified address
+
+Shipping to a [verified billing address](https://docs.stripe.com/risk/fraud/verification.md#avs-check) which has passed postal code and street address checks is the safest option. When using an address that hasn’t been verified, you can’t prove that the order was shipped to the legitimate cardholder if the payment is later disputed.
+
+This doesn’t prevent you shipping to a different address, though you should do all you can to mitigate the risks involved. For instance, you might only want to ship orders to a different address for returning customers you already know to be legitimate, or who provide a fully verifiable billing address. In addition, any of the following could indicate the payment is suspicious:
+
+- The order is much larger than normal, or is only for your most expensive products
+- The customer changed the shipping address after placing the order
+- The customer requested expedited shipping
+- The products ordered have a high resale value
+- The shipping destination is different from the billing address or the card’s country of origin (for example, the billing address is in Spain, but the shipping address is in France)
+
+Reviewing the order and the shipping address information can help you determine whether or not the order presents an unacceptable risk to you.
+
+### Benchmarking your dispute rate
+
+Your account’s [dispute rate](https://docs.stripe.com/disputes/measuring.md#dispute-rate-usage) is an important metric to use when reviewing the efficacy of your disputes and fraud prevention methods. You can regularly review these metrics in your Stripe Dashboard to see the impact your dispute prevention strategies are having.
+
+## Tools for users of Radar
+
+[Radar](https://stripe.com/radar) is a suite of features and tools for fighting fraud that’s built into Stripe and requires no additional integration work.
+
+### Manually review payments
+
+If [your plan](https://docs.stripe.com/radar/how-radar-works.md#compare-plans) supports this feature, you can place certain payments into [review](https://docs.stripe.com/radar/transaction-reviews.md). These payments are still processed and the credit card charged, unless you’re using a separate auth and capture process. These payments are placed into the [review queue](https://dashboard.stripe.com/radar) for you to take a closer look at. If you suspect the payment is fraudulent, you can refund it.
+
+Review payments that Stripe has placed into your [review queue](https://dashboard.stripe.com/radar) as soon as possible. We automatically mark payments with an [elevated risk](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk) of fraud for review. You can also create additional rules to customize the types of payments that you want to place in your review queue.
+
+Here are some considerations when reviewing a payment:
+
+- Does the billing address match the shipping address?
+- Has the billing address been verified by AVS? Does it also match the card’s country of origin?
+- Does the customer’s email address match the cardholder’s name?
+- Is this an order that the customer has asked to be expedited?
+- Have multiple orders from different credit cards originated from this same IP address?
+- Has this customer made many order attempts that have been declined?
+
+If you’re unsure about a payment when you’re reviewing it, always contact the customer by phone or email. If a payment’s billing and shipping address don’t match, look into the shipping address using [Google Maps and Street View](https://www.google.com/maps/streetview) to find out more. A common tactic that fraudulent actors use is to have orders shipped to a freight or mail forwarding service or storage facility that forwards the goods to their actual location.
+
+### Use Radar rules to automatically block payments or place them in review
+
+Radar is built directly into the payment flow and combines a customizable rules engine with AI algorithms. It can detect patterns across payments from every business processing payments with Stripe, assessing the risk of each one.
+
+Using [rules](https://docs.stripe.com/radar/rules.md), you can automatically evaluate payments based on your specific detection criteria and take the appropriate action on them. You can also create rules that use multiple criteria, allowing you to allow or block payments that meet multiple conditions. Each business has different risks.
+
+### Country and card type limiting
+
+If you’re experiencing increased fraud coming from certain countries, you can set up rules to block payments from any country you don’t want to accept payments from, using the `:ip_country:` and `:card_country:` rule attributes. For example, you can create the following rule to block all payments and cards originating from Canada: `Block if :ip_country: = 'ca' or :card_country: = 'ca'`. Similarly, if your business only supports the country it operates in, you can create a rule that blocks any payments from all other countries. For example, a rule to block payments that don’t originate from Australia is: `Block if :ip_country: != 'au' or :card_country: != 'au'`.
+
+You can set limits on which type of cards to accept, either by brand, (for example, Mastercard), or by funding type (for example, pre-paid). This can be particularly helpful if you see excessive fraud from certain card types. To block payments from all Visa-issued debit cards, an example rule would be: `Block if :card_brand: = 'visa' and :card_funding: = 'debit'`.
+
+## Tools for developers
+
+These are tools that require some development work to implement. If you rely on a [Stripe partner](https://stripe.com/partners) to provide your payments integration, you might not have the ability to directly implement these on your own.
+
+### Process your transactions on Stripe 
+
+The [Visa Compelling Evidence 3.0](https://docs.stripe.com/disputes/best-practices.md#visa-ce-30) rules rely on transaction history to dispute [friendly fraud](https://docs.stripe.com/risk/fraud/fraud-types.md#friendly-fraud) by showing previous non-fraud transactions with the same cardholder within a specified period. When you get a Visa fraud dispute, Stripe can identify qualifying transactions in your history on our platform and pre-populate the dispute response with most of the required evidence you need. You can use this evidence to significantly increase your likelihood of overturning the dispute in your favor.
+
+Stripe can’t determine eligibility or submit evidence for externally processed transactions, so we recommend:
+
+- Using Stripe processing whenever possible
+- Including the customer IP address, email address, shipping address, and product descriptions in your transactions with Stripe
+
+### Collect as much payment information as possible 
+
+Some disputes are lost because only the minimum information was required during checkout. This makes it difficult (sometimes impossible) for Stripe or the card issuer to verify that the customer is legitimate. For instance, while a billing postal code isn’t always necessary to process a card payment, including it allows the payment to be verified by the card issuer. If verification fails, consider rejecting the payment because this might indicate fraud.
+
+Use [Checkout](https://docs.stripe.com/payments/checkout.md) or [Advanced fraud detection](https://docs.stripe.com/risk/fraud/advanced-fraud-detection.md) to make sure your integration is best equipped to provide relevant payment information, such as:
+
+- *Customer* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments) name
+- Customer email address
+- CVC number
+- Full billing address and postal code
+- Shipping address (if different from billing address)
+- Tracking information
+
+### Implement a cardholder authentication method such as 3D Secure
+
+*3D Secure* (3D Secure (3DS) provides an additional layer of authentication for credit card transactions that protects businesses from liability for fraudulent card payments) is a way to add a verification step between the customer and the *card issuer* (The entity that issued a payment card to a cardholder. This could be a bank, such as with the Visa or Mastercard network, or it could be the card network itself, such as with American Express) to your checkout flow. Payments that have been authenticated with 3D Secure might be protected from most fraudulent disputes through a rule known as [liability shift](https://docs.stripe.com/payments/3d-secure/authentication-flow.md#disputed-payments). You’ll, however, still receive [Early Fraud Warnings](https://docs.stripe.com/disputes/how-disputes-work.md#early-fraud-warnings) that can count against [card brand monitoring programs](https://docs.stripe.com/disputes/monitoring-programs.md).
+
+Learn more at [Card Authentication and 3D Secure](https://docs.stripe.com/payments/3d-secure.md).
+
+### Programmatically verify your customer’s identity
+
+For some, verifying the identity of customers can be beneficial. Consider using [Stripe Identity](https://docs.stripe.com/identity.md) to verify a government ID and match with a selfie of the document holder. Alternatively, you can ask customers to connect their [Facebook](https://developers.facebook.com/docs/facebook-login/overview/) or [LinkedIn](https://developer.linkedin.com/docs/oauth2) accounts as a further proof of identity. This is an extra step that a fraudulent actor might not take. Some legitimate customers might not want to go through this additional step either, and your conversion rate might suffer as a result.
+
+### Use auth and capture when creating payments
+
+Credit card charge attempts are processed in two parts. The charge is first *authorized* by requesting authorization for the amount to charge from the *card issuer* (The entity that issued a payment card to a cardholder. This could be a bank, such as with the Visa or Mastercard network, or it could be the card network itself, such as with American Express). After a charge is approved, by default it’s then *captured* immediately afterwards and the amount deducted from the card.
+
+A [capture later](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md) payment flow (sometimes called “auth and capture”) is the process of performing these two steps at separate times. The authorization can be made first, which holds the amount on the card and appears on a customer’s statement as a pending transaction, but doesn’t actually move money out of their account. The charge can then be captured any time up to 7 days after the authorization. Capturing a charge completes the payment and the funds are deducted from the customer’s card. If a charge isn’t captured within the time limit, the authorization is automatically released.
+
+Similar to delayed shipping, this method can allow enough time to identify potential fraud, giving you the option to carefully review (and potentially refund) the transaction. Cardholders can’t dispute uncaptured authorizations, only fully captured payments. If [your plan](https://docs.stripe.com/radar/how-radar-works.md#compare-plans) supports this feature, you can manually capture these payments in the [review process](https://docs.stripe.com/risk/fraud/best-practices.md#manually-review-payments).
+
+### Set a custom statement descriptor for each payment
+
+The statement descriptor is the text that appears on customers’ card statements with information about the company that’s associated with a payment. One way to use a statement descriptor is to insert a short, random code that your customer then has to verify. When you suspect a transaction might be fraudulent, you can contact your customer and ask them to give you the code that is shown on their online statement, and if they don’t, you would refund the payment.
+
+You can either edit your [default statement descriptor](https://dashboard.stripe.com/settings/public) within the Dashboard or set a [dynamic statement descriptor](https://docs.stripe.com/get-started/account/statement-descriptors.md#dynamic) whenever a payment is created through the API.
+
+While this method can’t help against a fraudulent actor who might have access to a cardholder’s online card issuer or credit account, this is rare. Using the statement descriptor in this manner can provide reassurance that the customer is likely to be genuine. As with some other prevention methods, the added customer friction of this method could lead to some legitimate payments being refunded.
+
+### Review fraud rate increase alerts
+
+When you receive alerts from [Stripe health alerts](https://docs.stripe.com/health-alerts.md), you can review incoming disputes for common patterns first. If any of your incoming payments share similar patterns, you can consider refunding them to avoid potential disputes.
+
+Stripe alerts you to the following attack types:
+
+| Attack type | Description |
+| --- | --- |
+| `spike` | Stripe detects a single day increase in your fraud rate. |
+| `sustained_attack` | Stripe detects an ongoing or multi-day increase in your fraud rate. |
+
+> Your reliance on fraudulent transaction alerts is at your own risk. Stripe isn’t liable for any losses, damages, or costs relating to the accuracy or inaccuracy of the alerts, and any actions that you might take or refrain from taking based on the alerts.
+
+## See also
+
+- [Identifying fraud](https://docs.stripe.com/risk/fraud/identifying-fraud.md)
+- [Dispute categories](https://docs.stripe.com/disputes/categories.md)
+- [Measuring disputes](https://docs.stripe.com/disputes/measuring.md)
+
+========================================================================
+
+# risk/fraud/card-testing.md
+
+========================================================================
+
+# Protect yourself from card testing
+
+Learn about this fraudulent activity and how to protect yourself against it.
+
+Card testing is a type of fraudulent activity where someone tries to determine whether stolen card information is valid so that they can use it to make purchases. A fraudulent actor might do this by purchasing stolen credit card information, and then attempting to validate or make purchases with those cards to determine which cards are still valid. Other common terms for card testing are “carding”, “account testing”, “enumeration”, and “card checking.”
+
+Fraudulent activity such as card testing is an unavoidable part of online commerce. Card testing, however, has consequences for the entire payments ecosystem, so merchants, card networks, and Stripe share responsibility to prevent it. At Stripe, we’re constantly improving our tools and systems to detect and reduce fraud, but you must remain vigilant with respect to fraud.
+
+## How card testing works 
+
+Card testers use both card setup and payments to determine whether the stolen or enumerated card information they have is valid or not. To quickly validate many card numbers, fraudulent actors use scripts to test a large amount of card information at once, and collect 3DS or issuer responses to validate which card information is valid. After they have identified the valid cards, they can cash them with merchants or resell confirmed cards on the dark web.
+
+- **Card setup**: This is a method preferred by fraudulent actors, because card validation and authorizations during card setup don’t typically show up on cardholder statements. This reduces the likelihood of cardholders noticing and reporting the fraudulent activity.
+- **Payments**: Card testers create small amount payments, which cardholders are less likely to notice and report as fraudulent.
+
+## Card testing consequences 
+
+Card testing has many negative outcomes, some of which get worse over time as card testing continues:
+
+- **Disputes**— Many types of card testing involve payments, some of which succeed. Customers notice successful payments and report them as fraud, which result in [Early Fraud Warnings](https://docs.stripe.com/disputes/measuring.md#early-fraud-warnings) or even [fraudulent disputes](https://docs.stripe.com/disputes.md) that cost you time and money.
+- **Higher decline rates**—Card testing associates a large number of declines with your business. A high decline rate might damage the reputation of your business with card issuers and card networks, which makes all of your transactions appear riskier. This can result in an increased decline rate for legitimate payments, even after card testing ceases.
+- **Additional fees**—Card testing activity can result in additional fees, such as authorization fees for custom pricing plans, and dispute fees.
+- **Infrastructure strain**—Card testing usually results in numerous network requests and operations. This additional traffic can overburden your infrastructure and disrupt legitimate activity.
+- **Damages ecosystem health**—Card testing has negative impacts on the financial system as a whole, so both Stripe and our financial partners want to help you stop it. A large amount of card testing resulting in Early Fraud Warnings or Disputes might, for example, enlist you into [Card Monitoring Programs](https://docs.stripe.com/disputes/monitoring-programs.md).
+- **Reduce quality of data for your business to operate**-Revenue from card testing might look like good, new customers in your data, so it becomes hard for you to have a clear line of sight on your real business growth.
+
+## Active card testing checklist 
+
+If your integration is being exploited by card testers, we recommend that you take the following actions immediately:
+
+- [Identify](https://docs.stripe.com/risk/fraud/card-testing.md#identify-card-testing) the card testing activity.
+- [Refund](https://docs.stripe.com/refunds.md) fraudulent payments to avoid disputes.
+- [Use a Stripe-recommended integration](https://docs.stripe.com/risk/fraud/card-testing.md#optimize-integration) or add [mitigations](https://docs.stripe.com/risk/fraud/card-testing.md#control-implementation) to suppress card testing.
+- Monitor your integration to make sure your mitigations are effective.
+
+## Identify card testing 
+
+You can identify most card testing activity by a significant increase in failed authorization and payments. Most attacks are obvious in your Stripe Dashboard. The common symptoms to look out for are:
+
+- **A spike in failed or blocked payments.** You can see the trends on [the Dashboard home page](https://dashboard.stripe.com/dashboard), the [transactions](https://dashboard.stripe.com/payments) list view, and you can examine the block reasons on the payment details page.
+- **A spike in requests with 402 errors**. You can see the volume spike on the [Developers](https://dashboard.stripe.com/developers) page, examine 402 failures on the [failed Logs](https://dashboard.stripe.com/logs?error_type=card_error) page or listen to webhooks and API responses, in particular with an [outcome of “generic_decline”](https://docs.stripe.com/declines/codes.md).
+- **A spike in suspicious payments** with low transaction amounts, often with nonsensical customer names and emails. To avoid disputes, we recommend refunding these suspicious transactions if they get through the existing defenses.
+
+## Prevent card testing 
+
+Card testers employ a wide variety of techniques to make their fraudulent activity difficult to block. As a result, simple firewall rules or filters based on a single heuristic such as IP addresses are usually not sufficient to prevent card testing on their own.
+
+Card testers can use your publishable key and use it to retry a large number of payments on your website. You have two main mitigation strategies for such attacks:
+
+- **Use a recommended Stripe integration**: Choose a Stripe-recommended integration to take advantage of card testing protection that we know works.
+- **Control implementation**: Invest in a suite of controls that stops card testers from attacking vulnerable endpoints.
+
+In addition to implementing mitigation strategies, you want to make sure that you’re keeping your keys safe and don’t publish your secret key publicly. When your credentials are leaked or stolen, card testers can create payments and set up cards using your secret key.
+
+> If you’re not a developer or if you use a plugin or platform, preventing and mitigating card testing typically requires code-level changes. Show this documentation to the developer or vendor who wrote the code and work with them to prevent card testing.
+
+### Use a Stripe-recommended integration 
+
+If you use the latest Stripe Payment Element or Checkout, we have many automated and manual controls in place to mitigate card testing, including rate limiters, AI models, CAPTCHA triggers, ongoing reviews, and so on. When we detect that you’re under a card testing attack, we dynamically choose interventions to suppress the attack as much as possible, while still allowing legitimate users to transact on your account with minimal impact. You see these payments marked as `Blocked by Stripe`.
+
+*However, the success of the Stripe controls depends on your integration and what risk factors you send to us*. We use many risk factors to distinguish between card testing and legitimate payments. While we compute some of these risk factors automatically, many of them depend on the information that your integration provides. In general, the more data your integration provides, the more successful card testing prevention can be.
+
+We recommend using [Stripe Checkout](https://docs.stripe.com/payments/checkout.md) to take advantage of the automated [CAPTCHA](https://www.hcaptcha.com/) based protection. Modern CAPTCHA solutions apply multiple risk factors to increase friction for high-risk behavior, while appearing mostly invisible to legitimate users of your service. To opt out of our CAPTCHA integration, reach out to [Stripe Support](https://support.stripe.com/contact/login).
+
+Using one of our recommended payment integrations allows you to get the most out of Stripe card testing prevention. If you can’t use a recommended integration, include as much data as possible or implement your own controls. While card testing controls are separate from Radar’s protection against fraudulent disputes, they benefit [from the same risk factors used by Radar](https://docs.stripe.com/radar/optimize-risk-factors.md).
+
+Including the following information with your payments can have a significant impact on the performance of Stripe card testing models. Our recommended integrations enable you to collect this information, while direct integrations might need to explicitly include this data.
+
+- [Advanced fraud detection](https://docs.stripe.com/risk/fraud/advanced-fraud-detection.md) (Highest impact)
+- IP address
+- Customer email
+- Customer name
+- Billing address
+
+### Control implementation 
+
+Adding restrictions to targeted endpoints help you suppress and prevent card testing. The restrictions you implement can make card testing impractical while having little to no impact on your legitimate traffic.
+
+Endpoints targeted by card testers typically allow them to do one of the following:
+
+- Save card.
+- Make a payment.
+
+The specific security measures you add to your integration vary depending on your situation and the needs of your business. We describe several common approaches below.
+
+### Implement CAPTCHA 
+
+Card testers often use automated scripts that CAPTCHA can block. The scripts are especially effective if you’re not using one of the recommended integrations that supports CAPTCHA. Modern CAPTCHA solutions provide options for both visible and invisible CAPTCHAS, depending on your needs. If you’ve added a CAPTCHA to your integration but card testing hasn’t stopped, check the following:
+
+- Make sure the CAPTCHA requires validation on all requests that enable card validations or payments with Stripe.
+- Review the CAPTCHA documentation to make sure that you’ve implemented it on the server side.
+- If you’re using a CAPTCHA solution that provides a score, adjust the threshold at which you prevent requests from succeeding.
+- Try a different CAPTCHA solution, such as switching from an invisible CAPTCHA to a visible one, or using a different CAPTCHA solution entirely.
+
+### Limit access to your payment form 
+
+The easier it’s for fraudulent actors to reach your payment form (for example, using guest checkout), the easier it’s for them to execute card testing attacks. You can reduce your exposure to card testers by requiring login or session validation before they can make a payment. Some of [the safeguards that protect against cross-site request forgery (CSRF) attacks](https://owasp.org/www-project-cheat-sheets/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) are also effective against some types of card testing, such as CSRF tokens.
+
+### Add rate limits 
+
+In some cases, you can reduce card testing by adding networking rate limits (for example, in your web shop front end). Tailor these rate limits to stop the specific kind of card testing you’re experiencing. For example, if card testers use your integration to validate cards by attaching them to new customers, an effective deterrent might be to limit the number of new customers that can be created by a single IP address in 1 day.
+
+In addition to network rate limits, you can add rate limits to your payments and cart checkout flow to [detect and prevent unusual behavior](https://docs.stripe.com/risk/fraud/card-testing.md#prevent-unusual-behavior) even after login or signup.
+
+### Detect and prevent unusual behavior 
+
+Use the Dashboard, [webhooks](https://docs.stripe.com/webhooks.md), or continuous monitoring with [Stripe Sigma or Data Pipelines](https://stripe.com/guides/improve-fraud-management-with-radar-for-fraud-teams-and-stripe-data) to track anomalies in your traffic. You can compare card testing activity to typical legitimate traffic, and then build filters that limit or prevent only the card testing activity.
+
+For example, you might make changes to your system that:
+
+- Limit the number of cards that can be added to an account
+- Limit the number of customers that can be created with a single IP address
+- Limit the number of purchases that can be made with same product
+- Limit the number of customers of the same type that can be created
+- Filter out requests with certain user agents or other parameters
+
+To do so, you can use [custom rules](https://docs.stripe.com/radar/rules/reference.md#velocity-rules) in Radar, if [your plan](https://docs.stripe.com/radar/how-radar-works.md#compare-plans) supports this feature.
+
+### Use a combination of mitigations 
+
+It might make sense to combine multiple approaches to reduce card testing to maximize the impact on fraudulent activity without having an adverse effect on legitimate traffic. For example, you might combine CAPTCHAS and rate limits so the first payment attempt from an IP address succeeds without restriction, but subsequent requests made by that same IP address for the next several hours require a captcha verification to succeed.
+
+### Retry carefully 
+
+Excessive retries (dunning) of payments can look like card testing if they come in extreme spikes with low success rate. Dunning and real card testing attacks might have similar effects on your business, including issuers hardening their risk stance. Make sure that you don’t keep retrying cards set up on fraudulent customers after a card testing attack, because this repeats the original attack. Stripe [Smart Retries](https://docs.stripe.com/billing/revenue-recovery/smart-retries.md#non-retryable-decline-codes) already take this into consideration.
+
+### Customize protection based on your risk appetite
+
+Beyond the implementing mitigations, you might want to further fine tune your protection using Radar. It comes with built-in rules to block based on [bank checks](https://docs.stripe.com/radar/rules.md#traditional-bank-checks), such as *CVC* (The card verification code (CVC) or card verification value (CVV) is a three- or four-digit number printed directly on a card used to verify the entered card number) checks.
+
+If you understand your customer behavior and want to customize the velocity of payments in detail, you can build [custom rules](https://docs.stripe.com/radar/rules/reference.md#velocity-rules) in Radar, if [your plan](https://docs.stripe.com/radar/how-radar-works.md#compare-plans) supports this feature.
+
+You can find examples in the [Radar 101 guide](https://stripe.com/guides/radar-rules-101#rules-that-help-prevent-card-testing-or-card-cashing).
+
+## See also
+
+- [Advanced fraud detection](https://docs.stripe.com/risk/fraud/advanced-fraud-detection.md)
+- [Optimize your Radar integration](https://docs.stripe.com/radar/optimize-risk-factors.md)
+- [Keeping your keys safe](https://docs.stripe.com/keys-best-practices.md)
+- [Radar 101 guide](https://stripe.com/guides/radar-rules-101)
+
+========================================================================
+
+# risk/fraud/fraud-types.md
+
+========================================================================
+
+# Common types of online fraud
+
+Learn about the different kinds of fraud and what your liability is.
+
+A payment is considered fraudulent when the cardholder didn’t authorize it. Most fraudulent payments are made using stolen cards or card numbers. When a cardholder is notified that the payment has been made or they review their card statement, they contact their *card issuer* (The entity that issued a payment card to a cardholder. This could be a bank, such as with the Visa or Mastercard network, or it could be the card network itself, such as with American Express) to dispute it.
+
+Online fraud is fundamentally different to fraud that occurs at brick-and-mortar businesses as it’s harder to be certain that the person you’re selling to is who they say they are. Some fraudulent actors adopt more sophisticated methods than just trying to make purchases on a stolen card. When accepting payments online, it’s important to be aware of the different kinds of fraud and what your liability is.
+
+## Suspected fraud 
+
+Another type of suspected fraud notification you might receive is an [early fraud warning](https://docs.stripe.com/disputes/how-disputes-work.md#early-fraud-warnings) from the card issuer, which indicates that fraudulent activity was reported against a card used in a payment to you.
+
+Stripe’s AI model continuously monitors all payments processed by our users. In rare cases, you might receive a notification from Stripe that we suspect a payment is fraudulent after the card issuer authorizes it. This can occur if we detect subsequent activity on the card that now suggests it’s being used fraudulently.
+
+Although we notify you as soon as we become aware of any suspicious activity, it might be several days after a payment is made. Keep in mind that this prediction isn’t a guarantee that a payment is fraudulent—only that we have reason to believe it is.
+
+We provide this information to you to make sure that you can make an informed decision and take action where necessary (for example, contact the customer or place their order on hold). If you have any concerns about the payment after reviewing it, consider [refunding it immediately](https://docs.stripe.com/risk/fraud/best-practices.md#consider-proactively-refunding-suspicious-payments) to proactively prevent a dispute and avoid a dispute fee.
+
+> While a customer can’t dispute fully refunded payments, they can dispute partially refunded payments. Card network rules even allow for a payment that was partially refunded to be disputed for the full payment amount.
+
+## Stolen cards 
+
+This type of fraud makes use of stolen credit or card details to make a purchase online. The fraudulent actor might be in possession of a physical card, but it’s more likely that the cardholder’s details were stolen electronically. A business ships goods or provides service to the fraudulent actor, with the assumption that the payment is legitimate.
+
+If a cardholder hasn’t realized yet that their card is lost or stolen (and so hasn’t notified the *card issuer* (The entity that issued a payment card to a cardholder. This could be a bank, such as with the Visa or Mastercard network, or it could be the card network itself, such as with American Express)), you can still process payments successfully. Even if a payment isn’t declined, this doesn’t mean that it was authorized.
+
+After the cardholder discovers the fraudulent use of their card, they dispute the payment with the card issuer. If the dispute is resolved in favor of the cardholder, the business suffers a loss equal to the amount of the payment, and the cost of any goods or services already provided. The business is also subject to a dispute fee.
+
+### Overpayment fraud 
+
+Overpayment fraud (also known as a *payout* (A payout is the transfer of funds to an external account, usually a bank account, in the form of a deposit) scam) is a variant of stolen card fraud. The fraudulent actor presents themselves as requiring the services of a third-party service in connection with the purchase. The fraudulent actor then offers to pay the seller the cost of the goods, an extra sum for the fraudulent third-party, and often an additional convenience (tip) for accommodating the request. The fraud being committed here is that the third-party service doesn’t exist—the fraudulent actor has taken the additional funds while the seller is left with a dispute.
+
+For example, an online antique business might be approached by a fraudulent actor claiming to live overseas. They request that the business use their preferred freight company, who they ask the business to make payment to. Using stolen card information, the fraudulent actor pays the business for the goods and fake freight fee, and includes a gratuity for the seller as an incentive.
+
+The business complies and pays the fee to this fake freight company but no shipment ever occurs because there is no legitimate shipper. The actual cardholder discovers the unauthorized payment and disputes it with their card issuer. The payment is automatically refunded and a dispute fee deducted, even though they’ve already paid out funds separately to a fraudulent third-party.
+
+## Card testing 
+
+This is the practice of testing a card (or multiple cards) on one site to see if it’s still valid before using it on another site to make a fraudulent payment. Sites with free text fields, such as donation sites and “pay what you like” e-commerce businesses, are predominately the targets of card testing. Implementing [CAPTCHA](https://en.wikipedia.org/wiki/CAPTCHA) or rate-limiting charges can help combat this type of fraud. To learn more see, [Protect yourself from card testing](https://docs.stripe.com/risk/fraud/card-testing.md).
+
+## Alternative refunds 
+
+In this form of fraud, the fraudulent actor deliberately pays more than was required, then contacts the business, and claims they accidentally entered the wrong amount. The fraudulent actor requests a partial refund to rectify this, but claims they have closed the card that was used and would like a refund sent using an alternative method that’s outside of the card network (for example, check or wire transfer).
+
+For example, a fraudulent actor donates 500 USD to a charity and contacts them shortly after to say that it should have been a 50 USD donation. The fraudulent actor asks for the return of 450 USD using a different method, so no refund is made back to the original card. When the legitimate cardholder disputes the fraudulent payment, the charity isn’t only responsible for the disputed amount, they have also lost the amount sent using the alternative method.
+
+Never refund payments using a different method than the one originally used. If a card has legitimately been closed, you can still perform a refund. The customer should then contact that card issuer to arrange the funds to be retrieved.
+
+## Marketplace fraud 
+
+If you run a marketplace business (such as a *Connect* (Connect is Stripe's solution for multi-party businesses, such as marketplace or software platforms, to route payments between sellers, customers, and other recipients) platform) where your users are responsible for providing service to your customers, this type of fraud occurs when a fraudulent business takes payments without providing the services or goods to customers.
+
+For example, a marketplace that connects customers and sellers can run the risk of a seller taking payment from the customer and not sending the goods. In such cases, if the funds can’t be recovered from the seller, [responsibility](https://docs.stripe.com/connect/account-balances.md#accounting-for-negative-balances) for the disputed amount and fee is ultimately on the platform.
+
+## Friendly fraud 
+
+Friendly fraud—also known as “first-party misuse” or “first-party fraud”—occurs when a legitimate cardholder makes a purchase, but then disputes it at a later date. This can either be accidental, because they didn’t recognize the transaction on their statement, or deliberate (for example, due to buyer’s remorse or as an attempt to fraudulently obtain merchandise without paying).
+
+It can be difficult to know whether friendly fraud has occurred, especially in digital sales. For those selling physical goods, shipping to a verified billing address and requiring signature on delivery can help combat this. In addition, having clear return policies prominently displayed at checkout to which the customer must agree prior to making a purchase can also help.
+
+[Visa Compelling Evidence 3.0](https://docs.stripe.com/disputes/best-practices.md#visa-ce-30) established new rules to challenge friendly fraud by showing previous non-fraud transactions with the same cardholder within a specified period. Stripe supports Visa CE 3.0 by identifying qualifying transactions in your history on our platform to determine eligibility for evidence submission under the Visa CE 3.0 rules. We then pre-populate the dispute response with most of the required evidence you need to significantly increase your likelihood of overturning the dispute in your favor. You can also self select previous non-fraud transactions and submit them to Visa as CE 3.0 using the [Stripe API](https://docs.stripe.com/disputes/api/visa-ce3.md).
+
+## See also
+
+- [Verification checks](https://docs.stripe.com/risk/fraud/verification.md)
+- [Best practices for preventing fraud](https://docs.stripe.com/risk/fraud/best-practices.md)
+- [Identifying fraud](https://docs.stripe.com/risk/fraud/identifying-fraud.md)
+- [Using Radar with Connect](https://docs.stripe.com/connect/radar.md)
+
+========================================================================
+
+# risk/fraud/identifying-fraud.md
+
+========================================================================
+
+# Identifying potential fraud
+
+Learn about the most common fraud indicators.
+
+Because Stripe users are responsible for fulfilling orders for customers and have the most information about their customer at the time of purchase, they’re best equipped to determine whether or not a payment is potentially fraudulent. There are external indicators that indicate a payment might be fraud, such as [early fraud warnings](https://docs.stripe.com/disputes/how-disputes-work.md#early-fraud-warnings) (EFWs), but fraud activity also has many implicit indicators that by themselves don’t unambiguously signal fraud. However, the existence of several of these indicators at the same time can suggest that a payment is fraudulent.
+
+If [your Radar plan](https://docs.stripe.com/radar/how-radar-works.md#compare-plans) supports this feature, card payments that have an elevated risk of fraud are automatically placed into [review](https://docs.stripe.com/radar/transaction-reviews.md). However, you might want to create additional rules based on the following factors to place additional payments into review—or block them completely. Although our recommendations can help prevent disputes and fraud, they can’t eliminate them completely. We want our users to be as informed as possible, both so that they can accept or refund any payments they believe are fraudulent and so they’re equipped to accept the [financial responsibility](https://stripe.com/terms#chargebacks) of any suspicious payments that enter their Stripe account.
+
+## Common types of fraud indicators
+
+There are many types of fraud indicators, some of which are easy to identify such as false numbers or email addresses, other types might be more intuitive and nuanced, such as a conversation with a customer that seems off. Having an understanding of the various ways fraudulent actors use false information to make fraudulent transactions will better help you to protect against them. Some of the most common types of fraud indicators are:
+
+- Use of likely false information (for example, fake phone numbers and email addresses like **asdkf12495@freemail.example.com**).
+- Inconsistencies in customer details across multiple purchases (for example, using the same e-mail address but a different name for another payment).
+- Communication that doesn’t sound right. Fraudulent actors often use a canned response that is sent to multiple sellers using common phrases. If any communication appears scripted, use a search engine (putting the short phrase in quotes) to see if it’s been used elsewhere (for example, [this particular phrase](https://www.google.com/search?sourceid=gmail&rls=gm&q=%22%20I%20%20would%20like%20to%20proceed%20with%20the%20payment.%20I%27m%20buying%20it%20for%20someone%20special%20as%20a%20gift.%20%22&gws_rd=ssl) has been used many times).
+- Unusually large orders (for example, multiples of the same item, only your most expensive merchandise, expensive items or total order amount that seems inconsistent with normal customer behavior).
+- Many payments (including those that have been declined) made with:
+  - The same card but different shipping addresses.
+  - Many cards that use the same shipping address.
+  - The same card from the same IP address.
+  - The same customer name/email address.
+  - If each failed attempt is associated with a different credit card, any successful payment carries a much greater risk for fraud.
+  - Similar or the same card numbers, especially over a short duration and for a smaller amount. This is especially true for crowdfunding or fundraising sites.
+- Any requests to:
+  - Split a large order into multiple payments across different cards that don’t share the same verified billing address information.
+  - Process a payment manually, either through the Dashboard or your store. Fraudulent actors might make this request to have the charge run with your local IP address instead of their own.
+  - Charge a card more than the required amount (known as an “overcharge”) and pay out a third-party (for example, driver, shipper or freight company) using a different payment method (for example, cash, money order).
+  - Charge a card and then provide a refund outside the card network (for example, check, wire transfer).
+
+Declined payments can provide valuable information and should also be regularly reviewed.
+
+## Shipping physical goods
+
+Fraudulent actors can take advantage of various shipping methods to steal physical goods. When shipping products be sure to:
+
+- Check whether the shipping and billing addresses match. Although a difference in address by itself doesn’t indicate fraud (for example, the customer might have purchased a gift), it indicates that the charge should be looked at more carefully. If the addresses do match and the customer is using a credit card from the US, Canada, or UK, check to see if the postal code and street address verifications passed.
+- Watch for customers who ask to change the shipping address after the order is placed. Fraudulent actors might use a legitimate address to obtain a successful charge but later ask that products be shipped elsewhere.
+- Evaluate rush orders or requests for overnight delivery (which would allow fraudulent actors to take advantage of timing).
+- Review the credit card’s country of origin (the country in which it was issued) in a charge’s payment detail in the Stripe Dashboard. The billing address provided should match this country. Where the shipping country that doesn’t match the card’s origin or is a country typically not shipped to, it’s important to take extra steps to verify the legitimacy of the charge.
+- Make sure that shipping methods are appropriate, especially for overnight shipping at a high cost. People using stolen credit cards don’t usually worry about how expensive the shipping is and want goods right away, before the card number is reported as stolen or compromised. Never agree to use a customer’s “preferred shipper” or agree to pay a third party shipping company on your customer’s behalf; these are usually a second front for fraud.
+- Consider instituting a 24-48 hour shipping delay for high-value orders or shipments to non-verified addresses or first-time customers.
+- If you have a verified billing postal code, make sure the shipping label generated by your shipper displays this postal code after you enter the address. Some fraudulent actors provide a valid billing postal code, but the rest of the address (street, city, and state) is fraudulent, and automated systems such as USPS self-service often autocorrect the postal code you enter—effectively changing it from the verified billing postal code to the fraudulent actor’s.
+- Use of international cards or orders with international shipping addresses.
+- Be aware of high-risk shipping destinations.
+- Take extra care when shipping to a [freight forwarder](https://en.wikipedia.org/wiki/Freight_forwarder).
+
+If you’d like to familiarize yourself with the postal code prefixes in the US by region, use this [reference map](https://upload.wikimedia.org/wikipedia/commons/2/24/ZIP_Code_zones.svg).
+
+Generally, Stripe can’t see the shipping address customers provide and shipping information isn’t necessary to successfully accept a payment. However, you can improve Stripe’s fraud detection by sending the shipping address when [creating a payment](https://docs.stripe.com/api/payment_intents/create.md).
+
+## Digital goods or services
+
+*Customers* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments) that misuse digital goods or services are more likely to be using stolen credit cards. It’s very important to collect and verify as many card details as possible, including CVC, street address, and postal code. Consider rejecting charges that fail the CVC and postal code checks. As a general rule when selling digital goods or services, be sure to:
+
+- Be aware of customers sending spam using a product for messaging or making many purchases in a short period of time for downloadable content or “in-game” items.
+- Watch for multiple accounts using similar email addresses or the same credit card. You can include this in your review queue through a [review rule](https://dashboard.stripe.com/fraud/rules).
+- Watch for multiple charges to the same email address in rapid succession. You can include this in your review queue through a [review rule](https://dashboard.stripe.com/fraud/rules).
+- Watch for unexpected or significant changes in account activity. If the purchase frequency or dollar amount of payments for an account increases significantly, it might be an indication of fraudulent activity.
+- View evidence about the payments, including IP address, email logs, usage logs (that is, did they log in and actually use the service?), and so on. Pass this information to us, so that you can view it as you review a charge.
+
+## Donations or crowdfunding
+
+Make sure the donation makes sense for your campaign. If you’re running a small, personal campaign and you receive a very large donation from an unknown individual, scrutinize it carefully. Consider refunding if you can’t verify the individual making the donation.
+
+If you receive a large donation and the donor reaches out to you to say they made a mistake and only meant to donate part of the amount, be cautious. Fraudulent actors sometimes make a large donation (such as 1,000 USD) and later tell you they only meant to donate a smaller amount (like 100 USD) and ask you to refund the rest. This is done to test a stolen card’s credit limit. If this scenario appears, it might be prudent to refund the entire donation.
+
+Monitor your declined payments. Many of them that used different cards in rapid succession indicate a fraudulent actor is testing stolen card numbers. If it does look like someone is testing cards on your website, consider adding a delay or implementing a [CAPTCHA](https://en.wikipedia.org/wiki/CAPTCHA) during checkout to slow them down. This usually encourages a card tester to move on.
+
+## Mark a payment as fraudulent
+
+You can mark a payment as fraudulent using either the Stripe API or the Dashboard. For instructions, see the [Feedback on risk evaluations](https://docs.stripe.com/radar/transaction-risk-prevention.md#feedback-on-risk-evaluations) section in the Risk evaluation guide.
+
+## See also
+
+- [Common types of fraud](https://docs.stripe.com/risk/fraud/fraud-types.md)
+- [Verification checks](https://docs.stripe.com/risk/fraud/verification.md)
+- [Best practices for preventing fraud](https://docs.stripe.com/risk/fraud/best-practices.md)
+
+========================================================================
+
+# risk/fraud/verification.md
+
+========================================================================
+
+# Card verification checks
+
+Learn how to make use of card verification checks to protect against disputes and fraud.
+
+When a card payment is submitted to a *card network* (A network that processes the transactions of a particular card brand. It might be an intermediary in front of an issuing bank as with Visa or Mastercard, or a standalone entity as with American Express) for authorization, Stripe provides the CVC, postal code, and billing street address for them to verify (if you collected these from the customer in your checkout flow). The card issuer checks this against the information they have on file for the cardholder. If the provided information doesn’t match, the verification check fails. A failed CVC or postal code check can indicate the payment is fraudulent, so review it carefully before fulfilling the order.
+
+Each [Charge](https://docs.stripe.com/api.md#charge_object) object includes the [verification response](https://docs.stripe.com/api.md#create_charge-verification-responses) as part of its `source` attribute. You can also find the verification results in the [Dashboard](https://dashboard.stripe.com/test/payments) when viewing a payment.
+
+If no information is collected, the card issuer can’t perform a verification check. Collect the CVC, postal code, and billing address for every payment to avoid this issue. The results of verification checks help improve the detection of fraudulent activity.
+
+## Card verification code check (CVC) 
+
+The CVC (or CVV) is the three- or four-digit number printed directly on a card that only cardholders in physical possession of the card should have access to. When you require the CVC value with a card payment method (during payment or when attaching the payment method to a customer’s profile), the card issuer verifies the value during transaction authorization.
+
+[Radar](https://docs.stripe.com/radar.md) allows you to block payments that fail the card issuer verification in various situations by enabling a [rule](https://docs.stripe.com/radar/rules.md#built-in-rules) through the [Dashboard](https://dashboard.stripe.com/test/radar/rules). This doesn’t affect payments where the CVC check couldn’t be performed or is unavailable. For example, *wallets* (A digital wallet is a contactless payment method that stores payment options, such as credit and debit cards, allowing customers to use a smart device to make a purchase) like Apple Pay or *off-session* (A payment is described as off-session if it occurs without the direct involvement of the customer, using previously-collected payment information) payments don’t require it.
+
+Businesses can’t store the CVC number, so fraudsters are unlikely to obtain the CVC through a computer breach, making CVC verification an effective fraud prevention tool. However, CVC verification doesn’t protect against the physical theft of a card, nor computers or websites with poor security.
+
+## Address verification (AVS) 
+
+When you require the postal code and the billing street address with a card payment method (during payment or when attaching the payment method to a customer’s profile), the card issuer performs an AVS check to verify that they match the billing address on file.
+
+*Radar* (Stripe Radar helps detect and block fraud by using machine learning. It's built into Stripe and requires no additional setup to get started) allows you to block payments that fail the postal code (AVS) verification in various situations by enabling a [rule](https://docs.stripe.com/radar/rules.md#built-in-rules) in the [Dashboard](https://dashboard.stripe.com/test/radar/rules). AVS checks can fail for legitimate payments. For example, a customer who enters their address incorrectly or moves without notifying their card issuer might see payments where the address check fails.
+
+Support for AVS checks varies by country and card issuer. For example, certain countries don’t use a postal code, and some card issuers don’t support street address verification. Most cards issued in the United States, Canada, and the United Kingdom support street address verification.
+
+## See also
+
+- [Best Practices for Preventing Fraud](https://docs.stripe.com/risk/fraud/best-practices.md)
+- [Types of Fraud](https://docs.stripe.com/risk/fraud/fraud-types.md)
+- [Identifying Fraud](https://docs.stripe.com/risk/fraud/identifying-fraud.md)
+
+========================================================================
+
+# risk/fraud.md
+
+========================================================================
+
+# Understand fraud
+
+Learn how to identify fraud, and design a strategy to prevent it.
+
+Stripe provides resources and tools to help you develop a strategy for detecting and preventing fraud and other types of disputed payments.
+
+[Types of fraud](https://docs.stripe.com/risk/fraud/fraud-types.md): Explore common types of fraud and strategies to prevent each type.
+
+[Card testing](https://docs.stripe.com/risk/fraud/card-testing.md): Monitor decline activity to identify and prevent card testing.
+
+[Identify fraud](https://docs.stripe.com/risk/fraud/identifying-fraud.md): Recognize common fraud indicators and implement safeguards against them.
+
+[Best practices](https://docs.stripe.com/risk/fraud/best-practices.md): Prevent fraud with clear customer communication, comprehensive customer data, and multi-factor authentication.
 
 ========================================================================
 

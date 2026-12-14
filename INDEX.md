@@ -1,6 +1,6 @@
 # Index — Docs
 Source: https://docs.stripe.com/llms.txt
-Pages: 556
+Pages: 573
 
 | Path | First heading |
 |---|---|
@@ -362,11 +362,21 @@ Pages: 556
 | [products-prices/pricing-models.md](https://docs.stripe.com/products-prices/pricing-models.md) | Recurring pricing models |
 | [products-prices.md](https://docs.stripe.com/products-prices.md) | Products and price |
 | [projects.md](https://docs.stripe.com/projects.md) | Stripe Projects CLI |
+| [radar/account-farming.md](https://docs.stripe.com/radar/account-farming.md) | Account farming prevention |
 | [radar/analytics/fraud-insights.md](https://docs.stripe.com/radar/analytics/fraud-insights.md) | Fraud insights |
 | [radar/analytics.md](https://docs.stripe.com/radar/analytics.md) | Radar analytics center |
+| [radar/bot-abuse.md](https://docs.stripe.com/radar/bot-abuse.md) | Bot abuse prevention |
+| [radar/customer-abuse-prevention.md](https://docs.stripe.com/radar/customer-abuse-prevention.md) | Customer abuse prevention |
+| [radar/customer-account-activity.md](https://docs.stripe.com/radar/customer-account-activity.md) | Customer account activity |
+| [radar/customer-account-evaluations.md](https://docs.stripe.com/radar/customer-account-evaluations.md) | Customer account evaluations |
+| [radar/customer-labeling.md](https://docs.stripe.com/radar/customer-labeling.md) | Customer labeling |
+| [radar/customer-risk.md](https://docs.stripe.com/radar/customer-risk.md) | Customer risk |
+| [radar/free-trial-abuse.md](https://docs.stripe.com/radar/free-trial-abuse.md) | Free trial abuse prevention |
 | [radar/lists.md](https://docs.stripe.com/radar/lists.md) | Lists |
 | [radar/optimize-risk-factors.md](https://docs.stripe.com/radar/optimize-risk-factors.md) | Risk factors recommendations |
+| [radar/pay-as-you-go-abuse.md](https://docs.stripe.com/radar/pay-as-you-go-abuse.md) | Pay-as-you-go abuse evaluation |
 | [radar/radar-session.md](https://docs.stripe.com/radar/radar-session.md) | Provide Radar additional fraud data |
+| [radar/refund-abuse.md](https://docs.stripe.com/radar/refund-abuse.md) | Refund abuse prevention |
 | [radar/reviews/auth-and-capture.md](https://docs.stripe.com/radar/reviews/auth-and-capture.md) | Review uncaptured payments |
 | [radar/reviews/risk-insights.md](https://docs.stripe.com/radar/reviews/risk-insights.md) | Risk insights |
 | [radar/risk-settings.md](https://docs.stripe.com/radar/risk-settings.md) | Risk setting and risk controls |
@@ -404,6 +414,13 @@ Pages: 556
 | [revenue-recognition/reports.md](https://docs.stripe.com/revenue-recognition/reports.md) | Revenue Recognition reports |
 | [revenue-recognition/revenue-settings/accounting-period-control.md](https://docs.stripe.com/revenue-recognition/revenue-settings/accounting-period-control.md) | Revenue Recognition accounting period control |
 | [revenue-recognition/rules.md](https://docs.stripe.com/revenue-recognition/rules.md) | Revenue Recognition rules |
+| [risk/fraud/advanced-fraud-detection.md](https://docs.stripe.com/risk/fraud/advanced-fraud-detection.md) | Advanced fraud detection |
+| [risk/fraud/best-practices.md](https://docs.stripe.com/risk/fraud/best-practices.md) | Best practices for preventing fraud |
+| [risk/fraud/card-testing.md](https://docs.stripe.com/risk/fraud/card-testing.md) | Protect yourself from card testing |
+| [risk/fraud/fraud-types.md](https://docs.stripe.com/risk/fraud/fraud-types.md) | Common types of online fraud |
+| [risk/fraud/identifying-fraud.md](https://docs.stripe.com/risk/fraud/identifying-fraud.md) | Identifying potential fraud |
+| [risk/fraud/verification.md](https://docs.stripe.com/risk/fraud/verification.md) | Card verification checks |
+| [risk/fraud.md](https://docs.stripe.com/risk/fraud.md) | Understand fraud |
 | [saas.md](https://docs.stripe.com/saas.md) | Integrate a SaaS business on Stripe |
 | [samples/identity/redirect.md](https://docs.stripe.com/samples/identity/redirect.md) | Identity verification (redirect) |
 | [sandboxes.md](https://docs.stripe.com/sandboxes.md) | Sandboxes |
